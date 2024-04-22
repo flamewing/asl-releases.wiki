@@ -248,7 +248,7 @@ In case _n_ languages were announced via the `Langs` statement, the message comp
      "two-line message"
 ```
 
-As already mentioned, source files are pure ASCII files; national special characters may be placed in message texts (and the compiler will correctly pass them to the resulting file), a big disadvantage however is that such a file is not fully portable any more: in case it is ported to another system using a different coding for national special characters, the user will probably be confronted with funny characters at runtime...special characters should therefore always be written via special sequences borrowed from HTML resp. SGML (see table [TabSpecChars](#TabSpecChars)). Linefeeds can be inserted into a line via `\n`, similar to C.
+As already mentioned, source files are pure ASCII files; national special characters may be placed in message texts (and the compiler will correctly pass them to the resulting file), a big disadvantage however is that such a file is not fully portable any more: in case it is ported to another system using a different coding for national special characters, the user will probably be confronted with funny characters at runtime...special characters should therefore always be written via special sequences borrowed from HTML resp. SGML (see the following table). Linefeeds can be inserted into a line via `\n`, similar to C.
 
 | Sequence...                           | results in...         |
 | :------------------------------------ | :-------------------- |
