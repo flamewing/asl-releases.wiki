@@ -4,7 +4,7 @@
 <!-- markdownlint-disable MD030 -->
 
 To simplify the work with the assembler's code format a bit, I added some tools to aid processing of code files. These programs are released under the same license terms as stated in section
-[License Agreement](Introduction.md#SectLicense)!
+[[License Agreement|Introduction#SectLicense]]!
 
 Common to all programs are the possible return codes they may deliver upon completion:
 
@@ -21,7 +21,7 @@ In case that numeric or address specifications have to be given in the command l
 
 Unix shells however assign a special meaning to the dollar sign, which makes it necessary to escape a dollar sign with a backslash. The `0x` variant is definitely more comfortable in this case.
 
-Otherwise, calling conventions and variations are equivalent to those of AS (except for PLIST and AS2MSG); i.e. it is possible to store frequently used parameters in an environment variable (whose name is constructed by appending CMD to the program's name, i.e. `BINDCMD` for BIND), to negate options, and to use all upper- resp. lower-case writing (for details on this, see [Start-Up Command, Parameters](Assembler Usage.md#SectCallConvention)).
+Otherwise, calling conventions and variations are equivalent to those of AS (except for PLIST and AS2MSG); i.e. it is possible to store frequently used parameters in an environment variable (whose name is constructed by appending CMD to the program's name, i.e. `BINDCMD` for BIND), to negate options, and to use all upper- resp. lower-case writing (for details on this, see [[Start-Up Command, Parameters|Assembler Usage#SectCallConvention]]).
 
 Address specifications always relate to the granularity of the processor currently in question; for example, on a PIC, an address difference of 1 means a word and not a byte.
 
@@ -68,7 +68,7 @@ Just like AS, BIND regards all command line arguments that do not start with a `
 
 Currently, BIND defines only one command line option:
 
-- `f <Header[,Header]>`: sets a list of record headers that should be copied. Records with other header IDs will not be copied. Without such an option, all records will be copied. The headers given in the list correspond to the `HeaderID` field of the record structure described in [Code Files](File Formats.md#SectCodeFormat). Individual headers in this list are separated with commas.
+- `f <Header[,Header]>`: sets a list of record headers that should be copied. Records with other header IDs will not be copied. Without such an option, all records will be copied. The headers given in the list correspond to the `HeaderID` field of the record structure described in [[Code Files|File Formats#SectCodeFormat]]. Individual headers in this list are separated with commas.
 
 For example, to filter all MCS-51 code out of a code file, use BIND in the following way:
 
@@ -190,7 +190,7 @@ In case the source file(s) not only contain data for the code segment, the switc
     -segment <name>
 ```
 
-allows to select the segment data is extracted from and converted to HEX format. The segment names are the same as for the `SEGMENT` pseudo instruction ([SEGMENT](Pseudo Instructions.md#SEGMENT)). The TI DSK is a special case since it has the ability to distinguish between data and code in one file. If TI DSK is the output format, P2HEX will automatically extract data from both segments if no segment was specified explicitly.
+allows to select the segment data is extracted from and converted to HEX format. The segment names are the same as for the `SEGMENT` pseudo instruction (see [[SEGMENT|Pseudo Instructions#SEGMENT]]). The TI DSK is a special case since it has the ability to distinguish between data and code in one file. If TI DSK is the output format, P2HEX will automatically extract data from both segments if no segment was specified explicitly.
 Similar to the `-r` option, the argument
 
 ```asm
