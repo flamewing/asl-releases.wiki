@@ -183,7 +183,7 @@ At the moment, the following switches are defined:
 
 Concerning effect and function of the SHARED-symbols please see [Share File](#ChapShareMain) resp. [[SHARED|Pseudo-instructions#ChapShareOrder]].
 
-- `g [format]`: This switch instructs AS to create an additional file that contains debug information for the program. Allowed formats are the AS-specific MAP format (`format=MAP`), a NoICE-compatible command file (`format=NOICE`), and the Atmel format used by the AVR tools (`format=ATMEL`). The information stored in the MAP format is comprised of a symbol table and a table describing the assignment of source lines to machine addresses. A more detailed description of the MAP format can be found in section [[Debug Files|File Formats#SectDebugFormat]] The file's extension is `MAP`, `NOI`, resp. `OBJ`, depending on the chosen format. If no explicit format specification is done, the MAP format is chosen.
+- `g [format]`: This switch instructs AS to create an additional file that contains debug information for the program. Allowed formats are the AS-specific MAP format (`format=MAP`), a NoICE-compatible command file (`format=NOICE`), and the Atmel format used by the AVR tools (`format=ATMEL`). The information stored in the MAP format is comprised of a symbol table and a table describing the assignment of source lines to machine addresses. A more detailed description of the MAP format can be found in [[Debug Files|File Formats#SectDebugFormat]] The file's extension is `MAP`, `NOI`, resp. `OBJ`, depending on the chosen format. If no explicit format specification is done, the MAP format is chosen.
 
 - `noicemask [value]`: By default, AS lists only symbols from the CODE segment in NoICE debug info files. With this option and an integer value interpreted as a bit mask, symbols fom other segments may be added. The assignment of segments to bit positions may be taken from [[segments|File Formats#TabSegments]] table .
 
@@ -637,7 +637,7 @@ Quite tricky is furthermore that the higher the default numbering system set via
 
 [[Pseudo-Instructions and Integer Syntax]] lists which syntax is used by which target by default. Independent of this default, there is always the option to add or delete individual syntax variants via the `INTSYNTAX` instruction (see [[INTSYNTAX|Pseudo-instructions#SectINTSYNTAX]]). The names listed as _Ident_, prefixed with a plus or minus sign, serve as arguments to this instruction.
 
-The `RELAXED` instruction (see section [[RELAXED|Pseudo-instructions#SectRELAXED]]) serves as a sort 'global enable switch': in relaxed mode, all notations may be used, independent of the selected target processor. The result is that an arbitrary syntax may be used (possibly loosing compatibility to standard assemblers).
+The `RELAXED` instruction (see [[RELAXED|Pseudo-instructions#SectRELAXED]]) serves as a sort 'global enable switch': in relaxed mode, all notations may be used, independent of the selected target processor. The result is that an arbitrary syntax may be used (possibly loosing compatibility to standard assemblers).
 
 Both `INTSYNTAX` and `RELAXED` specifically enable usage of the 'IBM syntax' for all targets, which is sometimes found on other assemblers:
 
@@ -872,7 +872,7 @@ sqr2 equ sqrt(2)
 
 In such cases an automatic type conversion is engaged. In the reverse case the `INT` -function has to be applied to convert a floating point number to an integer. When using this function, you have to pay attention that the result produced always is a signed integer and therefore has a value range of approximately +/-2.0E9.
 
-When AS is switched to case-sensitive mode, predefined functions may be accessed with an arbitrary combination of upper and lower case (in contrast to predefined symbols). However, in the case of user-defined functions (see section [[FUNCTION#Pseudo-instructions#SectFUNCTION]]), a distinction between upper and lower case is made. This has e.g. the result that if one defines a function `Sin` , one can afterwards access this function via `Sin` , but all other combinations of upper and lower case will lead to the predefined function.
+When AS is switched to case-sensitive mode, predefined functions may be accessed with an arbitrary combination of upper and lower case (in contrast to predefined symbols). However, in the case of user-defined functions (see [[FUNCTION#Pseudo-instructions#SectFUNCTION]]), a distinction between upper and lower case is made. This has e.g. the result that if one defines a function `Sin` , one can afterwards access this function via `Sin` , but all other combinations of upper and lower case will lead to the predefined function.
 
 <a name="ForwRefs"></a>
 
