@@ -190,7 +190,7 @@ In case the source file(s) not only contain data for the code segment, the switc
     -segment <name>
 ```
 
-allows to select the segment data is extracted from and converted to HEX format. The segment names are the same as for the `SEGMENT` pseudo instruction (see [[SEGMENT|Pseudo Instructions#SEGMENT]]). The TI DSK is a special case since it has the ability to distinguish between data and code in one file. If TI DSK is the output format, P2HEX will automatically extract data from both segments if no segment was specified explicitly.
+allows to select the segment data is extracted from and converted to HEX format. The segment names are the same as for the `SEGMENT` pseudo instruction (see [[SEGMENT|Pseudo-instructions#SEGMENT]]). The TI DSK is a special case since it has the ability to distinguish between data and code in one file. If TI DSK is the output format, P2HEX will automatically extract data from both segments if no segment was specified explicitly.
 Similar to the `-r` option, the argument
 
 ```asm
