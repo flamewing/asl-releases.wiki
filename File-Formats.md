@@ -37,7 +37,7 @@ FileRecord = RECORD CASE Header:Byte OF
 
 This description does not express fully that the length of data fields is variable and depends on the value of the `Length` entries.
 
-A record with a header byte of $81 is a record that may contain code or data from arbitrary segments. The first byte (`Header`) describes the processor family the following code resp. data was generated for (see table [5.1](#TabHeader)).
+A record with a header byte of $81 is a record that may contain code or data from arbitrary segments. The first byte (`Header`) describes the processor family the following code resp. data was generated for, as shown in the following table.
 
 <a name="TabHeader"></a>
 
@@ -103,7 +103,7 @@ A record with a header byte of $81 is a record that may contain code or data fro
 
 <!-- markdownlint-enable MD056 -->
 
-The `Segment` field signifies the address space the following code belongs to. The assignment defined in table [TabSegments](#TabSegments) applies.
+The `Segment` field signifies the address space the following code belongs to. The assignment is defined in the following table.
 
 <a name="TabSegments"></a>
 
