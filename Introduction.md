@@ -5,7 +5,7 @@
 
 This instruction is meant for programmers who are already very familiar with Assembler and who like to know how to work with AS. It is rather a reference than a user's manual and so it neither tries to explain the "language assembler" nor the processors. I have listed further literature in the bibliography which was substantial in the implementation of the different code generators. There is no book I know where you can learn Assembler from the start, so I generally learned this by "trial and error".
 
-<div id="SectLicense"></div>
+<a name="SectLicense"></a>
 
 ## License Agreement
 
