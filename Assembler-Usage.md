@@ -223,15 +223,15 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#Ch
 
 - `r [n]`: issue warnings if situations occur that force a further pass. This information can be used to reduce the number of passes. You may optionally specify the number of the first pass where issuing of such messages shall start. Without this argument, warnings will come starting with the first pass. Be prepared for a bunch of messages!!
 
-- `relaxed`: this switch enables the RELAXED mode right from the beginning of the program, which otherwise has to be enabled by the pseudo instruction of sane name(see section [3.9.7](#SectRELAXED)).
+- `relaxed`: this switch enables the RELAXED mode right from the beginning of the program, which otherwise has to be enabled by the pseudo instruction of sane name (see [[RELAXED|Pseudo-instructions#SectRELAXED]]).
 
-- `supmode`: this switch enables right from the beginning of the program usage of machine instructions that may only be used in the processor's supervisor mode (see section [[SectSUPMODE]](#SectSUPMODE)).
+- `supmode`: this switch enables right from the beginning of the program usage of machine instructions that may only be used in the processor's supervisor mode (see [[SUPMODE, FPU, PMMU, CUSTOM|Pseudo-instructions#SectSUPMODE]]).
 
-- `Y`: This switch instructs AS to to suppress all messages about out-of-branch conditions, once the necessity for another pass is given. See section [2.10](#ForwRefs) for the (rare) situations that might make use of this switch necessary.
+- `Y`: This switch instructs AS to to suppress all messages about out-of-branch conditions, once the necessity for another pass is given. See [Forward References and Other Disasters](#ForwRefs) for the (rare) situations that might make use of this switch necessary.
 
-- `cpu <name>`: this switch allows to set the target processor AS shall generate code for, in case the source file does not contain a `CPU` instruction and is not 68008 code. If the selected target supports CPU arguments (see section [3.2.3](#SectCPU)), they may be used on the command line as well.
+- `cpu <name>`: this switch allows to set the target processor AS shall generate code for, in case the source file does not contain a `CPU` instruction and is not 68008 code. If the selected target supports CPU arguments (see [[CPU|Pseudo-instructions#SectCPU]]), they may be used on the command line as well.
 
-- `alias <new>=<old>`: defines the processor type `<new>` to be an alias for the type `<old>`. See section [2.13](#SectAlias) for the sense of processor aliases.
+- `alias <new>=<old>`: defines the processor type `<new>` to be an alias for the type `<old>`. See [Processor Aliases](#SectAlias) for the sense of processor aliases.
 
 - `gnuerrors`: display messages about errors resp. warnings not in the AS standard format, but instead in a format similar to the GNU C compiler. This simplifies the integration of AS into environments tuned for this format, however also suppresses the display of precise error positions in macro bodies!
 
@@ -241,7 +241,7 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#Ch
 
 - `Werror`: instructs the assembler to treat warnings as errors.
 
-- `compmode`: This switch instructs the assembler to operate by default in compatibility mode. See section [3.9.8](#SectCompMode) for more information about this mode.
+- `compmode`: This switch instructs the assembler to operate by default in compatibility mode. See [[COMPMODE|Pseudo-instructions#SectCompMode]] for more information about this mode.
 
 As long as switches require no arguments and their concatenation does not result in a multi-letter switch, it is possible to specify several switches at one time, as in the following example :
 
@@ -340,7 +340,7 @@ The colon for the label is optional, in case the label starts in the first colum
 
 Some signal processor families from Texas Instruments optionally use a double line ( `||` ) in place of the label to signify the parallel execution with the previous instruction(s). If these two assembler instructions become a single instruction word at machine level (C3x/C4x), an additional label in front of the second instruction of course does not make sense and is not allowed. The situation is different for the C6x with its instruction packets of variable length: If someone wants to jump into the middle of an instruction packet (bad style, if you ask me...), he has to place the necessary label _before_ into a separate line. The same is valid for conditions, which however may be combined with the double line in a single source line.
 
-The attribute is used by a couple of processors to specify variations or different codings of a certain instruction. The most prominent usage of the attribute is is the specification of the operand size, for example in the case of the 680x0 family (table [[TabAttrs]](#TabAttrs)).
+The attribute is used by a couple of processors to specify variations or different encodings of a certain instruction. The most prominent usage of the attribute is is the specification of the operand size, for example in the case of the 680x0 family:
 
 | attribute | arithmetic-logic instruction        | jump instruction    |
 | :-------- | :---------------------------------- | :------------------ |
@@ -402,7 +402,7 @@ The symbol table was designed in a way that it can be displayed on an 80-column 
 
 <!-- markdownlint-disable MD038-->
 
-The parts mentioned so far as well as the list of all macros/functions defined can be selectively masked out from the listing. This can be done by the already mentioned command line switch `-t` . There is an internal byte inside AS whose bits represent which parts are to be written. The assignment of bits to parts of the listing is listed in table [[TabTBits]](#TabTBits).
+The parts mentioned so far as well as the list of all macros/functions defined can be selectively masked out from the listing. This can be done by the already mentioned command line switch `-t` . There is an internal byte inside AS whose bits represent which parts are to be written. The assignment of bits to parts of the listing is listed in the following table:
 
 <!-- markdownlint-enable MD038-->
 
@@ -454,7 +454,7 @@ Symbol names are allowed to consist of a random combination of letters, digits, 
 
 AS is by default not case-sensitive, i.e. it does not matter whether one uses upper or lower case characters. The command line switch `U` however allows to switch AS into a mode where upper and lower case makes a difference. The predefined symbol `CASESENSITIVE` signifies whether AS has been switched to this mode: TRUE means case-sensitiveness, and FALSE its absence.
 
-Table [[TabPredefined]](#TabPredefined) shows the most important symbols which are predefined by AS.
+The following table shows the most important symbols which are predefined by AS.
 
 | name                 | meaning                                                       |
 | :------------------- | :------------------------------------------------------------ |
@@ -489,7 +489,7 @@ skip{temp}:     nop
 
 **CAUTION:** The programmer has to assure that only valid symbol names are generated!
 
-A complete list of all symbols predefined by AS can be found in appendix [11](#AppInternSyms).
+A complete list of all symbols predefined by AS can be found in appendix [[Predefined Symbols]].
 
 Apart from its value, every symbol also owns a marker which signifies to which _segment_ it belongs. Such a distinction is mainly needed for processors that have more than one address space. The additional information allows AS to issue a warning when a wrong instruction is used to access a symbol from a certain address space. A segment attribute is automatically added to a symbol when is gets defined via a label or a special instruction like `BIT` ; a symbol defined via the "allround instructions" `SET` resp. `EQU` is however "typeless", i.e. its usage will never trigger warnings. A symbol's segment attribute may be queried via the built-in function `SYMTYPE` , e.g.:
 
@@ -500,7 +500,7 @@ Label:
 Attr    equ     symtype(Label)  ; results in 1
 ```
 
-The individual segment types have the assigned numbers listed in table [2.2](#TabSegNums). Register symbols which do not really fit into the order of normal symbols are explained in section [2.11](#SectRegSyms). The `SYMTYPE` function delivers -1 as result when called with an undefined symbol as argument. However, if all you want to know is whether a symbol is defined or not, you may as well use the `DEFINED` function.
+The individual segment types have the assigned numbers listed in the following table. Register symbols which do not really fit into the order of normal symbols are explained in [Register Symbols](#SectRegSyms). The `SYMTYPE` function delivers -1 as result when called with an undefined symbol as argument. However, if all you want to know is whether a symbol is defined or not, you may as well use the `DEFINED` function.
 
 <a name="TabSegNums"></a>
 
@@ -523,7 +523,7 @@ The individual segment types have the assigned numbers listed in table [2.2](#Ta
 
 ## Temporary Symbols
 
-Especially when dealing with programs that contain sequences of loops of if-like statements, one is continuously faced with the problem of inventing new names for labels - labels of which you know exactly that you will never need to reference them again afterwards and you really would like to get 'rid' of them somehow. A simple solution if you don't want to swing the large hammer of sections (see chapter [3.8](#ChapLocSyms)) are _temporary_ symbols which remain valid as long as a new, non-temporary symbol gets defined. Other assemblers offer a similar mechanism which is commonly referred as 'local symbols'; however, for the sake of a better distinction, I want to stay with the term 'temporary symbols'. AS knows three different types of temporary symbols, in the hope to offer everyone 'switching' to AS a solution that makes conversion as easy as possible. However, practically every assembler has its own interpretation of this feature, so there will be only few cases where a 1:1 solution for existing code:
+Especially when dealing with programs that contain sequences of loops of if-like statements, one is continuously faced with the problem of inventing new names for labels - labels of which you know exactly that you will never need to reference them again afterwards and you really would like to get 'rid' of them somehow. A simple solution if you don't want to swing the large hammer of sections (see [[Local Symbols|Pseudo-instructions#ChapLocSyms]]) are _temporary_ symbols which remain valid as long as a new, non-temporary symbol gets defined. Other assemblers offer a similar mechanism which is commonly referred as 'local symbols'; however, for the sake of a better distinction, I want to stay with the term 'temporary symbols'. AS knows three different types of temporary symbols, in the hope to offer everyone 'switching' to AS a solution that makes conversion as easy as possible. However, practically every assembler has its own interpretation of this feature, so there will be only few cases where a 1:1 solution for existing code:
 
 ## Named Temporary Symbols
 
@@ -613,7 +613,7 @@ In most places where the assembler expects numeric inputs, it is possible to spe
 
 ### Integer Constants
 
-Integer constants describe non-fractional numbers. They are witten as a sequence of digits. This may be done in different numbering systems (see table [[TabSystems]](#TabSystems)).
+Integer constants describe non-fractional numbers. They are written as a sequence of digits. This may be done in different numbering systems, as shown in the following table.
 
 <a name="TabSystems"></a>
 
@@ -635,9 +635,9 @@ Valid digits are numbers from 0 to 9 and letters from A to Z (value 10 to 35) up
 
 Quite tricky is furthermore that the higher the default numbering system set via `RADIX` becomes, the more letters used to denote numbering systems in Intel and C syntax become 'eaten'. For example, you cannot write binary constants anymore after a `RADIX 16` , and starting at `RADIX 18` , the Intel syntax even doesn't allow to write hexadecimal constants any more. Therefore **CAUTION!**
 
-Appendix [10](#SectPseudoInst) lists which syntax is used by which target by default. Independent of this default, there is always the option to add or delete individual syntax variants via the `INTSYNTAX` instruction (see section [3.9.6](#SectINTSYNTAX)). The names listed as _Ident_, prefixed with a plus or minus sign, serve as arguments to this instruction.
+[[Pseudo-Instructions and Integer Syntax]] lists which syntax is used by which target by default. Independent of this default, there is always the option to add or delete individual syntax variants via the `INTSYNTAX` instruction (see [[INTSYNTAX|Pseudo-instructions#SectINTSYNTAX]]). The names listed as _Ident_, prefixed with a plus or minus sign, serve as arguments to this instruction.
 
-The `RELAXED` instruction (see section [3.9.7](#SectRELAXED)) serves as a sort 'global enable switch': in relaxed mode, all notations may be used, independent of the selected target processor. The result is that an arbitrary syntax may be used (possibly loosing compatibility to standard assemblers).
+The `RELAXED` instruction (see section [[RELAXED|Pseudo-instructions#SectRELAXED]]) serves as a sort 'global enable switch': in relaxed mode, all notations may be used, independent of the selected target processor. The result is that an arbitrary syntax may be used (possibly loosing compatibility to standard assemblers).
 
 Both `INTSYNTAX` and `RELAXED` specifically enable usage of the 'IBM syntax' for all targets, which is sometimes found on other assemblers:
 
@@ -744,7 +744,7 @@ The portable C version only supports floating point values up to 64 bits (result
 
 ### Operators
 
-The assembler provides the operands listed in table [[TabOps]](#TabOps) for combination.
+The assembler provides the operands listed in the following table for combination.
 
 <!-- markdownlint-disable MD038 -->
 
@@ -794,7 +794,7 @@ A small pitfall is hidden in the binary complement: As the computation is always
 
 ### Functions
 
-In addition to the operators, the assembler defines another line of primarily transcendental functions with floating point arguments which are listed in table [[TabFuncs]](#TabFuncs).
+In addition to the operators, the assembler defines another line of primarily transcendental functions with floating point arguments which are listed in this table:
 
 <a name="TabFuncs"></a>
 
@@ -872,7 +872,9 @@ sqr2 equ sqrt(2)
 
 In such cases an automatic type conversion is engaged. In the reverse case the `INT` -function has to be applied to convert a floating point number to an integer. When using this function, you have to pay attention that the result produced always is a signed integer and therefore has a value range of approximately +/-2.0E9.
 
-When AS is switched to case-sensitive mode, predefined functions may be accessed with an arbitrary combination of upper and lower case (in contrast to predefined symbols). However, in the case of user-defined functions (see section [3.4.10](#SectFUNCTION)), a distinction between upper and lower case is made. This has e.g. the result that if one defines a function `Sin` , one can afterwards access this function via `Sin` , but all other combinations of upper and lower case will lead to the predefined function.
+When AS is switched to case-sensitive mode, predefined functions may be accessed with an arbitrary combination of upper and lower case (in contrast to predefined symbols). However, in the case of user-defined functions (see section [[FUNCTION#Pseudo-instructions#SectFUNCTION]]), a distinction between upper and lower case is made. This has e.g. the result that if one defines a function `Sin` , one can afterwards access this function via `Sin` , but all other combinations of upper and lower case will lead to the predefined function.
+
+<a name="ForwRefs"></a>
 
 ## Forward References and Other Disasters
 
@@ -933,6 +935,8 @@ Admittedly, this was quite a lengthy excursion, but I thought it was necessary. 
 
 3. Limit forward references to what is absolutely needed. You make your and AS's live much easier this way!
 
+<a name="SectRegSyms"></a>
+
 ## Register Symbols
 
 _valid for: PowerPC, M-Core, XGate, 4004/4040, MCS-48/(2)51, 80C16x, AVR, XS1, Z8, KCPSM, Mico8, MSP430(X), ST9, M16, M16C, H8/300, H8/500, SH7x00, H16, i960, XA, 29K, TLCS-9000, KENBAK_
@@ -966,6 +970,8 @@ This function is a by-product from the old pure-68000 predecessors of AS, I have
 **CAUTION!** If none of the switches is given, no file will be generated and it makes no difference if `SHARED`-commands are in the source text or not!
 
 When creating a Sharefile, AS does not check if a file with the same name already exists, such a file will be simply overwritten. In my opinion a request does not make sense, because AS would ask at each run if it should overwrite the old version of the Sharefile, and that would be really annoying...
+
+<a name="SectAlias"></a>
 
 ## Processor Aliases
 
