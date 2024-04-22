@@ -20,7 +20,7 @@ Additionally, there are:
 
 _Default Integer Syntax: Motorola_
 
-> `DC\[.\<size\>\]` `DS\[.\<size\>\]` `FULLPMMU` `FPU` `PADDING` `PMMU` `REG` `SUPMODE`
+> `DC[.<size>]` `DS[.<size>]` `FULLPMMU` `FPU` `PADDING` `PMMU` `REG` `SUPMODE`
 
 #### Motorola 56xxx
 
@@ -38,73 +38,73 @@ _Default Integer Syntax: C_
 
 _Default Integer Syntax: Motorola_
 
-> `DC\[.\<size\>\]` `DS\[.\<size\>\]` `REG` `SUPMODE`
+> `DC[.<size>]` `DS[.<size>]` `REG` `SUPMODE`
 
 #### Motorola XGATE
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `BYT` `DC\[.\<size\>\]` `DFS` `DS\[.\<size\>\]` `FCB` `FCC` `FDB` `PADDING` `REG` `RMB`
+> `ADR` `BYT` `DC[.<size>]` `DFS` `DS[.<size>]` `FCB` `FCC` `FDB` `PADDING` `REG` `RMB`
 
 #### Motorola 68xx/Hitachi 63xx
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `BYT` `DB` `DC\[.\<size\>\]` `DFS` `DS\[.\<size\>\]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
+> `ADR` `BYT` `DB` `DC[.<size>]` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
 
 #### Motorola/Freescale 6805/68HC(S)08
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `BYT` `DB` `DC\[.\<size\>\]` `DFS` `DS\[.\<size\>\]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
+> `ADR` `BYT` `DB` `DC[.<size>]` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
 
 #### Motorola 6809/Hitachi 6309
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `ASSUME` `BYT` `DB` `DC\[.\<size\>\]` `DFS` `DS\[.\<size\>\]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
+> `ADR` `ASSUME` `BYT` `DB` `DC[.<size>]` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
 
 #### Motorola 68HC12
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `BYT` `DB` `DC\[.\<size\>\]` `DFS` `DS\[.\<size\>\]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
+> `ADR` `BYT` `DB` `DC[.<size>]` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
 
 #### NXP S12Z
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `BYT` `DB` `DC\[.\<size\>\]` `DEFBIT` `DEFBITFIELD` `DFS` `DS\[.\<size\>\]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
+> `ADR` `BYT` `DB` `DC[.<size>]` `DEFBIT` `DEFBITFIELD` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
 
 #### Motorola 68HC16
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `ASSUME` `BYT` `DB` `DC\[.\<size\>\]` `DFS` `DS\[.\<size\>\]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
+> `ADR` `ASSUME` `BYT` `DB` `DC[.<size>]` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
 
 #### Freescale 68RS08
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `ASSUME` `BYT` `DB` `DC\[.\<size\>\]` `DFS` `DS\[.\<size\>\]` `DW` `FCB` `FCC` `FDB` `PADDING`
+> `ADR` `ASSUME` `BYT` `DB` `DC[.<size>]` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING`
 
 #### Hitachi H8/300(L/H)
 
 _Default Integer Syntax: Motorola_
 
-> `BIT` `DC\[.\<size\>\]` `DS\[.\<size\>\]` `MAXMODE` `PADDING` `REG`
+> `BIT` `DC[.<size>]` `DS[.<size>]` `MAXMODE` `PADDING` `REG`
 
 #### Hitachi H8/500
 
 _Default Integer Syntax: Motorola_
 
-> `ASSUME` `BIT` `DATA` `DC\[.\<size\>\]` `DS\[.\<size\>\]` `MAXMODE` `PADDING` `REG`
+> `ASSUME` `BIT` `DATA` `DC[.<size>]` `DS[.<size>]` `MAXMODE` `PADDING` `REG`
 
 #### Hitachi SH7x00
 
 _Default Integer Syntax: Motorola_
 
-> `COMPLITERALS` `DC\[.\<size\>\]` `DS\[.\<size\>\]` `LTORG` `PADDING` `REG` `SUPMODE`
+> `COMPLITERALS` `DC[.<size>]` `DS[.<size>]` `LTORG` `PADDING` `REG` `SUPMODE`
 
 #### Hitachi HMCS400
 
@@ -116,7 +116,7 @@ _Default Integer Syntax: Motorola_
 
 _Default Integer Syntax: Motorola_
 
-> `BIT` `DC\[.\<size\>\]` `DS\[.\<size\>\]` `REG` `SUPMODE`
+> `BIT` `DC[.<size>]` `DS[.<size>]` `REG` `SUPMODE`
 
 #### 65xx/MELPS-740
 
@@ -212,7 +212,7 @@ _Default Integer Syntax: Motorola_
 
 _Default Integer Syntax: Intel_
 
-> `ASSUME` `BIT` `DB` `DC\[.\<size\>\]` `DD` `DN` `DQ` `DS\[.\<size\>\]` `DT` `DW` `PADDING` `PORT` `REG` `SUPMODE`
+> `ASSUME` `BIT` `DB` `DC[.<size>]` `DD` `DN` `DQ` `DS[.<size>]` `DT` `DW` `PADDING` `PORT` `REG` `SUPMODE`
 
 #### Atmel AVR
 
@@ -336,7 +336,7 @@ _Default Integer Syntax: Intel_
 
 _Default Integer Syntax: Intel_
 
-> `DC\[.\<size\>\]` `DS\[.\<size\>\]` `PADDING`
+> `DC[.<size>]` `DS[.<size>]` `PADDING`
 
 #### SGS-Thomson ST9
 
