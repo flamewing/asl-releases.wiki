@@ -66,7 +66,7 @@ In case the target architecture supports instruction attributes to define the op
 
 _valid for: various, `SFRB` only MCS-51_
 
-These instructions act like `EQU`, but symbols defined with them are assigned to the directly addressable data resp. I/O segment, i.e. they are preferably used for the definition of (as the name lets guess) hardware registers mapped into the data res. I/O area. The allowed range of values is equal to the range allowed for `ORG` in the data segment (see section [3.2.1](#SectORG)). The difference between `SFR` and `SFRB` is that `SFRB` marks the register as bit addressable, which is why AS generates 8 additional symbols which will be assigned to the bit segment and carry the names xx.0 to xx.7, e.g.
+These instructions act like `EQU`, but symbols defined with them are assigned to the directly addressable data resp. I/O segment, i.e. they are preferably used for the definition of (as the name lets guess) hardware registers mapped into the data res. I/O area. The allowed range of values is equal to the range allowed for `ORG` in the data segment (see [ORG](#SectORG)). The difference between `SFR` and `SFRB` is that `SFRB` marks the register as bit addressable, which is why AS generates 8 additional symbols which will be assigned to the bit segment and carry the names xx.0 to xx.7, e.g.
 
 ```asm
     PSW     sfr     0d0h    ; results in PSW = D0H (data segment)
@@ -252,7 +252,7 @@ PIO_ctrl   port PIO_port_A+3
 ### REG and NAMEREG
 
 _valid for: 680x0, AVR, M\*Core, ST9, 80C16x, Z8000, KCPSM (`NAMEREG` valid only for KCPSM(3)), LatticeMico8, MSP430(X)_
-Though it always has the same syntax, this instruction has a slightly different meaning from processor to processor: If the processor uses a separate addressing space for registers, `REG` has the same effect as a simple `EQU` for this address space (e.g. for the ST9). `REG` defines register symbols for all other processors whose function is described in section [2.11](#SectRegSyms).
+Though it always has the same syntax, this instruction has a slightly different meaning from processor to processor: If the processor uses a separate addressing space for registers, `REG` has the same effect as a simple `EQU` for this address space (e.g. for the ST9). `REG` defines register symbols for all other processors whose function is described in [[Register Symbols|Assembler-Usage#SectRegSyms]].
 
 `NAMEREG` exists for compatibility reasons to the original KCPSM assembler. It has an identical function, however both register and symbolic name are given as arguments, for example:
 
@@ -264,7 +264,7 @@ Though it always has the same syntax, this instruction has a slightly different 
 
 _valid for: 8X30x_
 
-`LIV` and `RIV` allow to define so-called "IV bus objects". These are groups of bits located in a peripheral memory cell with a length of 1 up to 8 bits, which can afterwards be referenced symbolically. The result is that one does not anymore have to specify address, position, and length separately for instructions that can refer to peripheral bit groups. As the 8X30x processors feature two peripheral address spaces (a "left" and a "right" one), there are two separate pseudo instructions. The parameters of these instructions are however equal: three parameters have to be given that specify address, start position and length. Further hints for the usage of bus objects can be found in section [4.23](#8X30xSpec).
+`LIV` and `RIV` allow to define so-called "IV bus objects". These are groups of bits located in a peripheral memory cell with a length of 1 up to 8 bits, which can afterwards be referenced symbolically. The result is that one does not anymore have to specify address, position, and length separately for instructions that can refer to peripheral bit groups. As the 8X30x processors feature two peripheral address spaces (a "left" and a "right" one), there are two separate pseudo instructions. The parameters of these instructions are however equal: three parameters have to be given that specify address, start position and length. Further hints for the usage of bus objects can be found in [[8X30x|Processor-specific-Hints#8X30xSpec]].
 
 ### CHARSET
 
@@ -342,7 +342,7 @@ The second (optional) argument of `ENUMCONF` rules which address space the defin
         ENUMCONF 1,CODE
 ```
 
-defines that they should be assigned to the instruction address space. The names of the address spaces are the same as for the `SEGMENT` instruction [SEGMENT](#SEGMENT), with the addition of `NOTHING` to generate typeless symbols again.
+defines that they should be assigned to the instruction address space. The names of the address spaces are the same as for the [`SEGMENT`](#SEGMENT) instruction, with the addition of `NOTHING` to generate typeless symbols again.
 
 ### PUSHV and POPV
 
@@ -369,13 +369,15 @@ AS checks at the end of a pass if there are stacks that are not empty and issues
 
 ## Code Modification
 
+<a name="SectORG"></a>
+
 ### ORG
 
 _valid for: all processors_
 
-`ORG` allows to load the internal address counter (of the assembler) with a new value. The value range depends on the currently selected segment and on the processor type (table [3.1](#TabORG)). The lower bound is always zero, and the upper bound is the given value minus 1.
+`ORG` allows to load the internal address counter (of the assembler) with a new value. The value range depends on the currently selected segment and on the processor type (table [TabORG](#TabORG)). The lower bound is always zero, and the upper bound is the given value minus 1.
 
-**CAUTION**: If the `PHASE` instruction is also used, one has to keep in mind that the argument of `ORG` always is the _load address_ of the code. Expressions using the $ or symbol to refer to the current program counter however deliver the _execution address_ of the code and do not yield the desired result when used as argument for `ORG`. The `RORG` statement ([3.2.2](#SectRORG)) should be used in such cases.
+**CAUTION**: If the `PHASE` instruction is also used, one has to keep in mind that the argument of `ORG` always is the _load address_ of the code. Expressions using the $ or symbol to refer to the current program counter however deliver the _execution address_ of the code and do not yield the desired result when used as argument for `ORG`. The `RORG` statement ([RORG](#SectRORG)) should be used in such cases.
 
 #### **Table:** Address Ranges for `ORG`<div id="TabORG"></div>
 
@@ -639,7 +641,7 @@ The processors can roughly be distinguished in families, inside the families dif
 
 26. 8080 → 8085 → 8085UNDOC
 
-    The 8085 knows the additional commands `RIM` and `SIM` for controlling the interrupt mask and the two I/O-pins. The type `8085UNDOC` enables additional instructions that are not documented by Intel. These instructions are documented in section [4.21](#8085Spec).
+    The 8085 knows the additional commands `RIM` and `SIM` for controlling the interrupt mask and the two I/O-pins. The type `8085UNDOC` enables additional instructions that are not documented by Intel. These instructions are documented in section [[8085UNDOC|Processor-specific-Hints#8085Spec).
 
 27. 8086 → 80186 → V30 → V35
 
@@ -1086,7 +1088,7 @@ Some microcontrollers and signal processors know various address ranges, which d
 - `ROMDATA`: constant ROM of the NEC signal processors;
 - `EEDATA`: built-in EEPROM.
 
-See also section [3.2.1](#SectORG) (`ORG`) for detailed information about address ranges and initial values of the segments. Depending on the processor family, not all segment types will be permitted.
+See also [ORG](#SectORG) for detailed information about address ranges and initial values of the segments. Depending on the processor family, not all segment types will be permitted.
 
 The bit segment is managed as if it would be a byte segment, i.e. the addresses will be incremented by 1 per bit.
 
