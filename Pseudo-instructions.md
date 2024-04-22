@@ -2131,6 +2131,8 @@ In case `SHIFT` ist already a machine instruction for a certain target, one has 
 
 `MAXNEST` allows to adjust how often a macro may be called recursively before AS terminates with an error message. The argument may be an arbitrary positive integer value, with the special value 0 turning the this security brake completely off (be careful with that...). The default value for the maximum nesting level is 256; its current value may be read from the integer symbol of same name.
 
+<a name="SectFUNCTION"></a>
+
 ### FUNCTION
 
 Though `FUNCTION` is not a macro statement in the inner sense, I will describe this instruction at this place because it uses similar principles like macro replacements.
