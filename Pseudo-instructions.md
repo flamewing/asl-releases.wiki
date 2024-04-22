@@ -2848,6 +2848,8 @@ Programs can this way configure themselves dynamically during assembly and one c
 
 `READ` may either have one or two parameters because the prompting message is optional. AS will print a message constructed from the symbol's name if it is omitted.
 
+<a name="SectINTSYNTAX"></a>
+
 ### INTSYNTAX
 
 _valid for: all processors_
@@ -2859,6 +2861,8 @@ This instruction allows to modify the set of notations for integer constants in 
 ```
 
 has the result that a leading zero marks a hexadecimal instead of an octal constant, a common usage on some assemblers for the SC/MP. The notations' identifiers can be found in table [TabSystems](#TabSystems). There is no limit on combining notations, except when they contradict each other. For instance, it would not be allowed to enable `0oct` and `0hex` at the same time.
+
+<a name="SectRELAXED"></a>
 
 ### RELAXED
 
