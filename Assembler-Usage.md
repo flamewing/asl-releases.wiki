@@ -841,9 +841,7 @@ In addition to the operators, the assembler defines another line of primarily tr
 | CHARFROMSTR | extracts a character from a string     | string, integer             | integer                   |
 | STRSTR      | searches a substring in a string       | string, string              | integer                   |
 | VAL         | evaluates contents as expression       | string                      | depends on argument       |
-| EXPRTYPE    | delivers type of argument              | integer                     | 0                         |
-|             |                                        | float                       | 1                         |
-|             |                                        | string                      | 2                         |
+| EXPRTYPE    | delivers type of argument              | integer<br>float<br>string  | 0<br>1<br>2               |
 
 The functions `FIRSTBIT` , `LASTBIT` , and `BITPOS` return -1 as result if no resp. not exactly one bit is set. `BITPOS` additionally issues an error message in such a case.
 
