@@ -1544,11 +1544,7 @@ The NEC 77230 is special with its `DW` instruction: It more works like the `DATA
 
 ### DS, DS8
 
-<div class="tabbing">
-
 _valid for: Intel, Zilog, Toshiba, NEC, TMS370, Siemens, AMD, M16(C), National, ST9, TMS7000, TMS1000, Intersil_
-
-</div>
 
 With this instruction, you can reserve a memory area:
 
@@ -2717,8 +2713,6 @@ should be placed at the position marked with `**`.
 The multi-stage lookup in the symbol table and the decision to which section a symbol shall be assigned of course cost a bit of time to compute. An 8086 program of 1800 lines length for example took 34.5 instead of 33 seconds after a modification to use sections (80386 SX, 16MHz, 3 passes). The overhead is therefore limited. As it has already been stated at the beginning, is is up to the programmer if (s)he wants to accept it. One can still use AS without sections.
 
 ## Miscellaneous
-
-<div id="ChapShareOrder"></div>
 
 ### SHARED
 
