@@ -252,7 +252,7 @@ PIO_ctrl   port PIO_port_A+3
 ### REG and NAMEREG
 
 _valid for: 680x0, AVR, M\*Core, ST9, 80C16x, Z8000, KCPSM (`NAMEREG` valid only for KCPSM(3)), LatticeMico8, MSP430(X)_
-Though it always has the same syntax, this instruction has a slightly different meaning from processor to processor: If the processor uses a separate addressing space for registers, `REG` has the same effect as a simple `EQU` for this address space (e.g. for the ST9). `REG` defines register symbols for all other processors whose function is described in [[Register Symbols|Assembler-Usage#SectRegSyms]].
+Though it always has the same syntax, this instruction has a slightly different meaning from processor to processor: If the processor uses a separate addressing space for registers, `REG` has the same effect as a simple `EQU` for this address space (e.g. for the ST9). `REG` defines register symbols for all other processors whose function is described in [[Register Symbols|Assembler-Usage#register-symbols]].
 
 `NAMEREG` exists for compatibility reasons to the original KCPSM assembler. It has an identical function, however both register and symbolic name are given as arguments, for example:
 
@@ -2744,7 +2744,7 @@ The multi-stage lookup in the symbol table and the decision to which section a s
 
 _valid for: all processors_
 
-This statement instructs AS to write the symbols given in the parameter list (regardless if they are integer, float or string symbols) together with their values into the share file. It depends upon the command line parameters described in section [2.3](#SectCallConvention) whether such a file is generated at all and in which format it is written. If AS detects this instruction and no share file is generated, a warning is the result.
+This statement instructs AS to write the symbols given in the parameter list (regardless if they are integer, float or string symbols) together with their values into the share file. It depends upon the command line parameters described in section [[Start-Up Command, Parameters|Assembler-Usage#start-up-command-parameters]]) whether such a file is generated at all and in which format it is written. If AS detects this instruction and no share file is generated, a warning is the result.
 
 **CAUTION!** A comment possibly appended to the statement itself will be copied to the first line outputted to the share file (if `SHARED`'s argument list is empty, only the comment will be written). In case a share file is written in C or Pascal format, one has to assure that the comment itself does not contain character sequences that close the comment (`*/` resp. `*)`). AS does not check for this!
 
@@ -2864,7 +2864,7 @@ This instruction allows to modify the set of notations for integer constants in 
         intsyntax    -0oct,+0hex
 ```
 
-has the result that a leading zero marks a hexadecimal instead of an octal constant, a common usage on some assemblers for the SC/MP. The notations' identifiers can be found in table [TabSystems](#TabSystems). There is no limit on combining notations, except when they contradict each other. For instance, it would not be allowed to enable `0oct` and `0hex` at the same time.
+has the result that a leading zero marks a hexadecimal instead of an octal constant, a common usage on some assemblers for the SC/MP. The notations' identifiers can be found in [[Defined Numbering Systems and Notations table|Assembler-Usage#table-defined-numbering-systems-and-notations]]. There is no limit on combining notations, except when they contradict each other. For instance, it would not be allowed to enable `0oct` and `0hex` at the same time.
 
 <a name="SectRELAXED"></a>
 
