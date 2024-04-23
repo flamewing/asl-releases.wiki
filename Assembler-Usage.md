@@ -15,7 +15,7 @@
 
 ## Delivery
 
-Principally, you can obtain AS in one of two forms: as a _binary_ or a _source_ distribution. In case of a binary distribution, one gets AS, the accompanying tools and auxiliary files readily compiled, so you can immediately start to use it after unpacking the archive to the desired destination on your hard drive. Binary distributions are made for widespread platforms. A source distribution in contrast contains the complete set of C sources to generate AS; it is ultimately a snapshot of the source tree I use for development on AS. The generation of AS from the sources and their structure is described in detail in [[Hints for the AS Source Code|Modifying AS]], which is why at this place, only the contents and installation of a binary distribution will be described:
+Principally, you can obtain AS in one of two forms: as a _binary_ or a _source_ distribution. In case of a binary distribution, one gets AS, the accompanying tools and auxiliary files readily compiled, so you can immediately start to use it after unpacking the archive to the desired destination on your hard drive. Binary distributions are made for widespread platforms. A source distribution in contrast contains the complete set of C sources to generate AS; it is ultimately a snapshot of the source tree I use for development on AS. The generation of AS from the sources and their structure is described in detail in [[Hints for the AS Source Code|Modifying-AS]], which is why at this place, only the contents and installation of a binary distribution will be described:
 
 The contents of the archive is separated into several subdirectories, therefore you get a directory subtree immediately after unpacking without having to sort out things manually. The individual directories contain the following groups of files:
 
@@ -119,8 +119,6 @@ A list of the files found in every binary distribution is given in the following
 | `P2HEX.1`             | Short Reference for `P2HEX`                                                              |
 | `P2BIN.1`             | Short Reference for `P2BIN`                                                              |
 
-<a name="SectCallConvention"></a>
-
 ## Start-Up Command, Parameters
 
 AS is a command line driven program, i.e. all parameters and file options are to be given in the command line.
@@ -181,9 +179,9 @@ At the moment, the following switches are defined:
 
 - `a`: SHARED-variables will be written in a format which permits easy integration into an assembler source file. The extension of the file is `INC`.
 
-Concerning effect and function of the SHARED-symbols please see [Share File](#ChapShareMain) resp. [[SHARED|Pseudo-instructions#ChapShareOrder]].
+Concerning effect and function of the SHARED-symbols please see [Share File](#share-file) resp. [[SHARED|Pseudo-instructions#shared]].
 
-- `g [format]`: This switch instructs AS to create an additional file that contains debug information for the program. Allowed formats are the AS-specific MAP format (`format=MAP`), a NoICE-compatible command file (`format=NOICE`), and the Atmel format used by the AVR tools (`format=ATMEL`). The information stored in the MAP format is comprised of a symbol table and a table describing the assignment of source lines to machine addresses. A more detailed description of the MAP format can be found in [[Debug Files|File Formats#SectDebugFormat]] The file's extension is `MAP`, `NOI`, resp. `OBJ`, depending on the chosen format. If no explicit format specification is done, the MAP format is chosen.
+- `g [format]`: This switch instructs AS to create an additional file that contains debug information for the program. Allowed formats are the AS-specific MAP format (`format=MAP`), a NoICE-compatible command file (`format=NOICE`), and the Atmel format used by the AVR tools (`format=ATMEL`). The information stored in the MAP format is comprised of a symbol table and a table describing the assignment of source lines to machine addresses. A more detailed description of the MAP format can be found in [[Debug Files|File-Formats#debug-files]] The file's extension is `MAP`, `NOI`, resp. `OBJ`, depending on the chosen format. If no explicit format specification is done, the MAP format is chosen.
 
 - `noicemask [value]`: By default, AS lists only symbols from the CODE segment in NoICE debug info files. With this option and an integer value interpreted as a bit mask, symbols fom other segments may be added. The assignment of segments to bit positions may be taken from [[segments|File Formats#TabSegments]] table .
 
@@ -201,7 +199,7 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#Ch
 
 - `C`: generates a list of cross references. It lists which (global) symbols are used in files and lines. This list will also be generated only in case a listing is produced. This option occupies, too, additional memory capacity during assembly.
 
-- `s`: issues a list of all sections (see [[Local Symbols|Pseudo-instructions#ChapLocSyms]]). The nesting is indicated by indentations (Pascal like).
+- `s`: issues a list of all sections (see [[Local Symbols|Pseudo-instructions#local-symbols]]). The nesting is indicated by indentations (Pascal like).
 
 - `t`: by means of this switch it is possible to separate single components of the standard issued assembler-listing. The assignment of bits to parts can be found in the next section, where the exact format of the assembly listing is explained.
 
@@ -231,7 +229,7 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#Ch
 
 - `cpu <name>`: this switch allows to set the target processor AS shall generate code for, in case the source file does not contain a `CPU` instruction and is not 68008 code. If the selected target supports CPU arguments (see [[CPU|Pseudo-instructions#SectCPU]]), they may be used on the command line as well.
 
-- `alias <new>=<old>`: defines the processor type `<new>` to be an alias for the type `<old>`. See [Processor Aliases](#SectAlias) for the sense of processor aliases.
+- `alias <new>=<old>`: defines the processor type `<new>` to be an alias for the type `<old>`. See [Processor Aliases](#processor-aliases) for the sense of processor aliases.
 
 - `gnuerrors`: display messages about errors resp. warnings not in the AS standard format, but instead in a format similar to the GNU C compiler. This simplifies the integration of AS into environments tuned for this format, however also suppresses the display of precise error positions in macro bodies!
 
@@ -241,7 +239,7 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#Ch
 
 - `Werror`: instructs the assembler to treat warnings as errors.
 
-- `compmode`: This switch instructs the assembler to operate by default in compatibility mode. See [[COMPMODE|Pseudo-instructions#SectCompMode]] for more information about this mode.
+- `compmode`: This switch instructs the assembler to operate by default in compatibility mode. See [[COMPMODE|Pseudo-instructions#compmode]] for more information about this mode.
 
 As long as switches require no arguments and their concatenation does not result in a multi-letter switch, it is possible to specify several switches at one time, as in the following example :
 
@@ -500,9 +498,7 @@ Label:
 Attr    equ     symtype(Label)  ; results in 1
 ```
 
-The individual segment types have the assigned numbers listed in the following table. Register symbols which do not really fit into the order of normal symbols are explained in [Register Symbols](#SectRegSyms). The `SYMTYPE` function delivers -1 as result when called with an undefined symbol as argument. However, if all you want to know is whether a symbol is defined or not, you may as well use the `DEFINED` function.
-
-<a name="TabSegNums"></a>
+The individual segment types have the assigned numbers listed in the following table. Register symbols which do not really fit into the order of normal symbols are explained in [Register Symbols](#register-symbols). The `SYMTYPE` function delivers -1 as result when called with an undefined symbol as argument. However, if all you want to know is whether a symbol is defined or not, you may as well use the `DEFINED` function.
 
 ### **Table:** return values of the `SYMTYPE` function
 
@@ -523,7 +519,7 @@ The individual segment types have the assigned numbers listed in the following t
 
 ## Temporary Symbols
 
-Especially when dealing with programs that contain sequences of loops of if-like statements, one is continuously faced with the problem of inventing new names for labels - labels of which you know exactly that you will never need to reference them again afterwards and you really would like to get 'rid' of them somehow. A simple solution if you don't want to swing the large hammer of sections (see [[Local Symbols|Pseudo-instructions#ChapLocSyms]]) are _temporary_ symbols which remain valid as long as a new, non-temporary symbol gets defined. Other assemblers offer a similar mechanism which is commonly referred as 'local symbols'; however, for the sake of a better distinction, I want to stay with the term 'temporary symbols'. AS knows three different types of temporary symbols, in the hope to offer everyone 'switching' to AS a solution that makes conversion as easy as possible. However, practically every assembler has its own interpretation of this feature, so there will be only few cases where a 1:1 solution for existing code:
+Especially when dealing with programs that contain sequences of loops of if-like statements, one is continuously faced with the problem of inventing new names for labels - labels of which you know exactly that you will never need to reference them again afterwards and you really would like to get 'rid' of them somehow. A simple solution if you don't want to swing the large hammer of sections (see [[Local Symbols|Pseudo-instructions#local-symbols]]) are _temporary_ symbols which remain valid as long as a new, non-temporary symbol gets defined. Other assemblers offer a similar mechanism which is commonly referred as 'local symbols'; however, for the sake of a better distinction, I want to stay with the term 'temporary symbols'. AS knows three different types of temporary symbols, in the hope to offer everyone 'switching' to AS a solution that makes conversion as easy as possible. However, practically every assembler has its own interpretation of this feature, so there will be only few cases where a 1:1 solution for existing code:
 
 ## Named Temporary Symbols
 
@@ -615,8 +611,6 @@ In most places where the assembler expects numeric inputs, it is possible to spe
 
 Integer constants describe non-fractional numbers. They are written as a sequence of digits. This may be done in different numbering systems, as shown in the following table.
 
-<a name="TabSystems"></a>
-
 #### **Table:** Defined Numbering Systems and Notations
 
 | <!--  --> |    Intel Mode     | Motorola Mode |   C Mode    |       IBM Mode       |
@@ -635,9 +629,9 @@ Valid digits are numbers from 0 to 9 and letters from A to Z (value 10 to 35) up
 
 Quite tricky is furthermore that the higher the default numbering system set via `RADIX` becomes, the more letters used to denote numbering systems in Intel and C syntax become 'eaten'. For example, you cannot write binary constants anymore after a `RADIX 16` , and starting at `RADIX 18` , the Intel syntax even doesn't allow to write hexadecimal constants any more. Therefore **CAUTION!**
 
-[[Pseudo-Instructions and Integer Syntax]] lists which syntax is used by which target by default. Independent of this default, there is always the option to add or delete individual syntax variants via the `INTSYNTAX` instruction (see [[INTSYNTAX|Pseudo-instructions#SectINTSYNTAX]]). The names listed as _Ident_, prefixed with a plus or minus sign, serve as arguments to this instruction.
+[[Pseudo-Instructions and Integer Syntax]] lists which syntax is used by which target by default. Independent of this default, there is always the option to add or delete individual syntax variants via the `INTSYNTAX` instruction (see [[INTSYNTAX|Pseudo-instructions#intsyntax]]). The names listed as _Ident_, prefixed with a plus or minus sign, serve as arguments to this instruction.
 
-The `RELAXED` instruction (see [[RELAXED|Pseudo-instructions#SectRELAXED]]) serves as a sort 'global enable switch': in relaxed mode, all notations may be used, independent of the selected target processor. The result is that an arbitrary syntax may be used (possibly loosing compatibility to standard assemblers).
+The `RELAXED` instruction (see [[RELAXED|Pseudo-instructions#relaxed]]) serves as a sort 'global enable switch': in relaxed mode, all notations may be used, independent of the selected target processor. The result is that an arbitrary syntax may be used (possibly loosing compatibility to standard assemblers).
 
 Both `INTSYNTAX` and `RELAXED` specifically enable usage of the 'IBM syntax' for all targets, which is sometimes found on other assemblers:
 
@@ -748,8 +742,6 @@ The assembler provides the operands listed in the following table for combinatio
 
 <!-- markdownlint-disable MD038 -->
 
-<a name="TabOps"></a>
-
 #### **Table:** Operators Predefined by AS
 
 | operand | function         | #operands |  integer  |   float   |  string   |   rank    |
@@ -795,8 +787,6 @@ A small pitfall is hidden in the binary complement: As the computation is always
 ### Functions
 
 In addition to the operators, the assembler defines another line of primarily transcendental functions with floating point arguments which are listed in this table:
-
-<a name="TabFuncs"></a>
 
 #### **Table:** Functions Predefined by AS
 
@@ -870,9 +860,7 @@ sqr2 equ sqrt(2)
 
 In such cases an automatic type conversion is engaged. In the reverse case the `INT` -function has to be applied to convert a floating point number to an integer. When using this function, you have to pay attention that the result produced always is a signed integer and therefore has a value range of approximately +/-2.0E9.
 
-When AS is switched to case-sensitive mode, predefined functions may be accessed with an arbitrary combination of upper and lower case (in contrast to predefined symbols). However, in the case of user-defined functions (see [[FUNCTION|Pseudo-instructions#SectFUNCTION]]), a distinction between upper and lower case is made. This has e.g. the result that if one defines a function `Sin` , one can afterwards access this function via `Sin` , but all other combinations of upper and lower case will lead to the predefined function.
-
-<a name="ForwRefs"></a>
+When AS is switched to case-sensitive mode, predefined functions may be accessed with an arbitrary combination of upper and lower case (in contrast to predefined symbols). However, in the case of user-defined functions (see [[FUNCTION|Pseudo-instructions#function]]), a distinction between upper and lower case is made. This has e.g. the result that if one defines a function `Sin` , one can afterwards access this function via `Sin` , but all other combinations of upper and lower case will lead to the predefined function.
 
 ## Forward References and Other Disasters
 
@@ -933,8 +921,6 @@ Admittedly, this was quite a lengthy excursion, but I thought it was necessary. 
 
 3. Limit forward references to what is absolutely needed. You make your and AS's live much easier this way!
 
-<a name="SectRegSyms"></a>
-
 ## Register Symbols
 
 _valid for: PowerPC, M-Core, XGate, 4004/4040, MCS-48/(2)51, 80C16x, AVR, XS1, Z8, KCPSM, Mico8, MSP430(X), ST9, M16, M16C, H8/300, H8/500, SH7x00, H16, i960, XA, 29K, TLCS-9000, KENBAK_
@@ -959,8 +945,6 @@ Furthermore, forward references are even more critical than for other types of s
 
 Analogous to ordinary symbols, register symbols are local to sections and it is possible to access a register symbol from a specific section by appending the section's name enclosed in brackets.
 
-<a name="ChapShareMain"></a>
-
 ## Share File
 
 This function is a by-product from the old pure-68000 predecessors of AS, I have kept them in case someone really needs it. The basic problem is to access certain symbols produced during assembly, because possibly someone would like to access the memory of the target system via this address information. The assembler allows to export symbol values by means of `SHARED` pseudo commands (see there). For this purpose, the assembler produces a text file with the required symbols and its values in the second pass. This file may be included into a higher-level language or another assembler program. The format of the text file (C, Pascal or Assembler) can be set by the command line switches `p, c` or, `a`.
@@ -968,8 +952,6 @@ This function is a by-product from the old pure-68000 predecessors of AS, I have
 **CAUTION!** If none of the switches is given, no file will be generated and it makes no difference if `SHARED`-commands are in the source text or not!
 
 When creating a Sharefile, AS does not check if a file with the same name already exists, such a file will be simply overwritten. In my opinion a request does not make sense, because AS would ask at each run if it should overwrite the old version of the Sharefile, and that would be really annoying...
-
-<a name="SectAlias"></a>
 
 ## Processor Aliases
 
