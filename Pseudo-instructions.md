@@ -692,7 +692,7 @@ The processors can roughly be distinguished in families, inside the families dif
 
 39. 96C141, 93C141
 
-    These two processors represent the two variations of the processor family: TLCS-900 and TLCS-900L. The differences of these two variations will be discussed in detail in section [4.30](#TLCS900Spec).
+    These two processors represent the two variations of the processor family: TLCS-900 and TLCS-900L. The differences of these two variations will be discussed in detail in [[TLCS-900(L)|Processor-specific-Hints#TLCS900Spec]].
 
 40. 90C141
 
@@ -1226,7 +1226,7 @@ These processors contain a lot of registers whose contents AS has to know in ord
 | X      | index register width | 0 or 1      | 0       |
 | M      | accumulator width    | 0 or 1      | 0       |
 
-To avoid endless repetitions, see section [4.14](#MELPS7700Spec) for instructions how to use these registers. The handling is otherwise similar to the 8086, i.e. multiple values may be set with one instruction and no code is generated that actually loads the registers with the given values. This is again up to the programmer!
+To avoid endless repetitions, see section [[MELPS-7700/65816|Processor-specific-Hints#MELPS7700Spec]] for instructions how to use these registers. The handling is otherwise similar to the 8086, i.e. multiple values may be set with one instruction and no code is generated that actually loads the registers with the given values. This is again up to the programmer!
 
 #### MCS-196/296
 
@@ -1415,13 +1415,13 @@ _valid for: 8008, 8080/8085_
 
 With `ON` as argument, one can optionally write (almost) all 8008/8080 instructions in the form Zilog defined them for the Z80. For instance, you simply use `LD` with self-explaining operands instead of `MVI, LXI, MOV, STA, LDA, SHLD, LHLD, LDAX, STAX` or `SPHL`.
 
-Since some mnemonics have a different meaning in 8008/8080 and Z80 syntax, it is not possible to program in 'Z80 style' all the time, unless the '8080 syntax' is turned off entirely by using `EXCLUSIVE` as argument. The details of this operation mode can be looked up in section [4.20](#8080Spec).
+Since some mnemonics have a different meaning in 8008/8080 and Z80 syntax, it is not possible to program in 'Z80 style' all the time, unless the '8080 syntax' is turned off entirely by using `EXCLUSIVE` as argument. The details of this operation mode can be looked up in [[8080/8085|Processor-specific-Hints#8080Spec]].
 
 A built-in symbol of same name allows to query the operation mode. The mapping is `0=OFF`, `1=ON`, and `2=EXCLUSIVE`.
 
 ### EXPECT and ENDEXPECT
 
-This pair of instructions may be used to frame a piece of code that is _expected_ to trigger one or more error or warning messages. If the errors or warnings (identified by their numbers, see chapter [7](#ChapErrMess)) do occur, they are suppressed and assembly continues without any error (naturally, without creating code at the erroneous places). However, if warnings or errors that were expected do not occur, `ENDEXPECT` will emit errors about them. The main usage scenario of these instructions are the self tests in the tests/ subdirectory. For instance, one may check this way if range checking of operands works as expected:
+This pair of instructions may be used to frame a piece of code that is _expected_ to trigger one or more error or warning messages. If the errors or warnings (identified by their numbers, see chapter [[Error-Messages]] do occur, they are suppressed and assembly continues without any error (naturally, without creating code at the erroneous places). However, if warnings or errors that were expected do not occur, `ENDEXPECT` will emit errors about them. The main usage scenario of these instructions are the self tests in the tests/ subdirectory. For instance, one may check this way if range checking of operands works as expected:
 
 ```asm
         cpu      68000
