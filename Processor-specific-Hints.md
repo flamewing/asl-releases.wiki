@@ -410,9 +410,11 @@ Microcontrollers of this family have a quite nice, however well-hidden feature: 
 
 Not all MELPS-740 processors implement all instructions. This is a place where the programmer has to watch out for himself that no instructions are used that are unavailable for the targeted processor; AS does not differentiate among the individual processors of this family. For a description of the details regarding special page addressing, see the discussion of the `ASSUME` instruction.
 
+<a name="MELPS7700Spec"></a>
+
 ## MELPS-7700/65816
 
-As it seems, these two processor families took disjunct development paths, starting from the 6502 via their 8 bit predecessors. Shortly listed, the following differences are present:
+As it seems, these two processor families took disjointed development paths, starting from the 6502 via their 8 bit predecessors. Shortly listed, the following differences are present:
 
 - The 65816 does not have a B accumulator.
 - The 65816 does not have instructions to multiply or divide.
@@ -613,6 +615,8 @@ shall push a byte or a word containing the value 10? So the current rule is that
 
 Another well-meant advise: If you use the extended instruction set, be sure to operate the processor in source mode; otherwise, all instructions will become one byte longer! The old 8051 instructions that will in turn become one byte longer are not a big matter: AS will either replace them automatically with new, more general instructions or they deal with obsolete addressing modes (indirect addressing via 8 bit registers).
 
+<a name="8080Spec"></a>
+
 ## 8080/8085
 
 As mentioned before, the statement
@@ -627,6 +631,8 @@ makes it possible to write the vast majority of 8080/8085 instructions in 'Z80 s
 - `JP` in Intel syntax means 'Jump on Positive', in Zilog syntax however, this is the jump instruction in general. Conditional jumps in Zilog syntax (`JP cond,addr`) are unambiguous because of the two arguments. With only one argument, the assembler will however always generate the conditional jump. If you want an unconditional jump to an absolute address, you still have to use the Intel syntax (`JMP addr`).
 
 The 8085 supports the instructions `RIM` and `SIM` that are not part of the Z80 instruction set. They may be written in 'Z80 style' as `LD A,IM` resp. `LD IM,A`.
+
+<a name="8085Spec"></a>
 
 ## 8085UNDOC
 
@@ -927,6 +933,8 @@ It is valid to write `Rn^` instead of `@Rn`, if the option `AMDSyntax=1` was giv
 ### Direct versus Immediate Addressing
 
 The Zilog syntax mandates that immediate addressing has to be done by prefixing the argument with a hash character. However, if the `AMDSyntax=1` option was given to the `CPU` statement, the type of argument (label or constant) decides whether immediate or direct addressing is to be used. Immediate addressing may be forced by prefixing the argument with a circumflex, i.e. to load the address of a label into a register.
+
+<a name="TLCS900Spec"></a>
 
 ## TLCS-900(L)
 
