@@ -170,9 +170,7 @@ In this example, the displacement will be calculated correctly (of course, the s
 
 ## HMCS400
 
-The instruction set of these 4 bit processors spontaneously reminded me of the 8080/8085 - many mnemonics, the addressing mode (e.g. direct or indirect) is coded into the instruction, and the instructions are sometimes hard to memorize. AS or course supports this syntax as Hitachi defined it. I however implemented another variant for most instructions that is - in my opinion - more beautiful and better to read. The approach is similar to what Zilog did back then for the Z80. For instance, all machine instructions that transfer data in some form, may the operands be constants, registers, or memory cells, may be used via the `LD` instruction. Similar 'meta instructions' exist for arithmetic and logical instructions. A complete list of all meta instructions and their operands can be found in the tables [TabHMCS400Meta](#TabHMCS400Meta) and [TabHMCS400MetaOps](#TabHMCS400MetaOps), their practical use can be seen in the file `t_hmcs4x.asm`.
-
-<a name="TabHMCS400Meta"></a>
+The instruction set of these 4 bit processors spontaneously reminded me of the 8080/8085 - many mnemonics, the addressing mode (e.g. direct or indirect) is coded into the instruction, and the instructions are sometimes hard to memorize. AS or course supports this syntax as Hitachi defined it. I however implemented another variant for most instructions that is - in my opinion - more beautiful and better to read. The approach is similar to what Zilog did back then for the Z80. For instance, all machine instructions that transfer data in some form, may the operands be constants, registers, or memory cells, may be used via the `LD` instruction. Similar 'meta instructions' exist for arithmetic and logical instructions. A complete list of all meta instructions and their operands can be found in the tables [Meta Instructions HMCS400](#table-meta-instructions-hmcs400) and [Operand Types for HMCS400 Meta Instructions](#table-operand-types-for-hmcs400-meta-instructions), their practical use can be seen in the file `t_hmcs4x.asm`.
 
 #### **Table:** Meta Instructions HMCS400
 
@@ -191,8 +189,6 @@ The instruction set of these 4 bit processors spontaneously reminded me of the 8
 | `BSET bit`           | `SEC`, `SEM`, `SEMD`                                                                                                                                                  |
 | `BCLR bit`           | `REC`, `REM`, `REMD`                                                                                                                                                  |
 | `BTST bit`           | `TC`, `TM`, `TMD`                                                                                                                                                     |
-
-<a name="TabHMCS400MetaOps"></a>
 
 #### **Table:** Operand Types for HMCS400 Meta Instructions
 
@@ -227,9 +223,7 @@ Additionally, the following optimizations are performed:
 
 ## OLMS-40
 
-Similar to the HMCS400, addressing modes are largely encoded (or rather encrypted...) into into the mnemonics, and also here I decided to provide an alternate notation that is more modern and better to read. A complete list of all meta instructions and their operands can be found in the tables [TabOLMS40Meta](#TabOLMS40Meta) and [TabOLMS40MetaOps](#TabOLMS40MetaOps), their practical use can be seen in the file `t_olms4.asm`.
-
-<a name="TabOLMS40Meta"></a>
+Similar to the HMCS400, addressing modes are largely encoded (or rather encrypted...) into into the mnemonics, and also here I decided to provide an alternate notation that is more modern and better to read. A complete list of all meta instructions and their operands can be found in the tables [TabOLMS40Meta](#table-meta-instructions-olms-40) and [Operand Types for OLMS-40 Meta Instructions](#table-operand-types-for-olms-40-meta-instructions), their practical use can be seen in the file `t_olms4.asm`.
 
 #### **Table:** Meta Instructions OLMS-40
 
@@ -241,8 +235,6 @@ Similar to the HMCS400, addressing modes are largely encoded (or rather encrypte
 | `BSET bit`       | `SPB`, `SMB`, `SC`                                                                                                     |
 | `BCLR bit`       | `RPB`, `RMB`, `RC`                                                                                                     |
 | `BTST bit`       | `TAB`, `TMB`, `Tc`                                                                                                     |
-
-<a name="TabOLMS40MetaOps"></a>
 
 #### **Table:** Operand Types for OLMS-40 Meta Instructions
 
@@ -615,8 +607,6 @@ shall push a byte or a word containing the value 10? So the current rule is that
 
 Another well-meant advise: If you use the extended instruction set, be sure to operate the processor in source mode; otherwise, all instructions will become one byte longer! The old 8051 instructions that will in turn become one byte longer are not a big matter: AS will either replace them automatically with new, more general instructions or they deal with obsolete addressing modes (indirect addressing via 8 bit registers).
 
-<a name="8080Spec"></a>
-
 ## 8080/8085
 
 As mentioned before, the statement
@@ -631,8 +621,6 @@ makes it possible to write the vast majority of 8080/8085 instructions in 'Z80 s
 - `JP` in Intel syntax means 'Jump on Positive', in Zilog syntax however, this is the jump instruction in general. Conditional jumps in Zilog syntax (`JP cond,addr`) are unambiguous because of the two arguments. With only one argument, the assembler will however always generate the conditional jump. If you want an unconditional jump to an absolute address, you still have to use the Intel syntax (`JMP addr`).
 
 The 8085 supports the instructions `RIM` and `SIM` that are not part of the Z80 instruction set. They may be written in 'Z80 style' as `LD A,IM` resp. `LD IM,A`.
-
-<a name="8085Spec"></a>
 
 ## 8085UNDOC
 
@@ -730,9 +718,7 @@ Another big problem of these processors is their assembler syntax, which is some
         mov     ax,value
 ```
 
-When using AS, an expression without brackets always is interpreted as immediate addressing. For example, when either a variable's address or its contents shall be loaded, the differences listed in table [TabMASM](#TabMASM) are present between MASM and AS:
-
-<a name="TabMASM"></a>
+When using AS, an expression without brackets always is interpreted as immediate addressing. For example, when either a variable's address or its contents shall be loaded, the differences listed in table [MASM Concerning Addressing](#table-masm-concerning-addressing) are present between MASM and AS:
 
 #### **Table:** MASM Concerning Addressing
 
@@ -760,8 +746,6 @@ becomes
 ```
 
 This variant is valid for **all** coprocessor instructions.
-
-<a name="8X30xSpec"></a>
 
 ## 8X30x
 
@@ -934,8 +918,6 @@ It is valid to write `Rn^` instead of `@Rn`, if the option `AMDSyntax=1` was giv
 
 The Zilog syntax mandates that immediate addressing has to be done by prefixing the argument with a hash character. However, if the `AMDSyntax=1` option was given to the `CPU` statement, the type of argument (label or constant) decides whether immediate or direct addressing is to be used. Immediate addressing may be forced by prefixing the argument with a circumflex, i.e. to load the address of a label into a register.
 
-<a name="TLCS900Spec"></a>
-
 ## TLCS-900(L)
 
 These processors may run in two operating modes: on the one hand, in minimum mode, which offers almost complete source code compatibility to the Z80 and TLCS-90, and on the other hand in maximum mode, which is necessary to make full use of the processor's capabilities. The main differences between these two modes are:
@@ -995,9 +977,7 @@ Due to the missing linker, AS lacks a couple of pseudo instructions needed for r
 
 > `EQU`, `DB`, `DW`, `ORG`, `ALIGN`, `END`, `TITLE`, `SAVE`, `RESTORE`
 
-The latter two have an extended functionality for AS. Some TAS900 pseudo instructions can be replaced with equivalent AS instructions (see table [TabTAS900](#TabTAS900)).
-
-<a name="TabTAS900"></a>
+The latter two have an extended functionality for AS. Some TAS900 pseudo instructions can be replaced with equivalent AS instructions (see table [equivalent instructions TAS900 to AS](#table-equivalent-instructions-tas900-to-as)).
 
 ### **Table:** equivalent instructions TAS900 to AS
 
@@ -1169,11 +1149,9 @@ The limited length of the instruction word does not permit specifying a complete
 
 ## ST6
 
-These processors have the ability to map their code ROM page-wise into the data area. I am not keen on repeating the whole discussion of the `ASSUME` instruction at this place, so I refer to the corresponding section ([3.2.16.15](#ST6Assume)) for an explanation how to read constants out of the code ROM without too much headache.
+These processors have the ability to map their code ROM page-wise into the data area. I am not keen on repeating the whole discussion of the `ASSUME` instruction at this place, so I refer to the corresponding section ([[ST6|Pseudo-instructions#st6]]) for an explanation how to read constants out of the code ROM without too much headache.
 
-Some builtin "macros" show up when one analyzes the instruction set a bit more in detail. The instructions I found are listed in table [TabHid62](#TabHid62) (there are probably even more...):
-
-<a name="TabHid62"></a>
+Some builtin "macros" show up when one analyzes the instruction set a bit more in detail. The instructions I found are listed in table [Hidden Macros in the ST62's Instruction Set](#table-hidden-macros-in-the-st62s-instruction-set) (there are probably even more...):
 
 #### **Table:** Hidden Macros in the ST62's Instruction Set
 
@@ -1193,9 +1171,7 @@ The original assembler AST6 delivered by SGS-Thomson partially uses different ps
       ORG, TITLE, WARNING
 ```
 
-Table [TabAST6](#TabAST6) shows the instructions which have AS counterparts with similar function.
-
-<a name="TabAST6"></a>
+Table [Equivalent Instructions AST6 ↔ AS](#table-equivalent-instructions-ast6--as) shows the instructions which have AS counterparts with similar function.
 
 #### **Table:** Equivalent Instructions AST6 ↔ AS
 
