@@ -183,7 +183,7 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#sh
 
 - `g [format]`: This switch instructs AS to create an additional file that contains debug information for the program. Allowed formats are the AS-specific MAP format (`format=MAP`), a NoICE-compatible command file (`format=NOICE`), and the Atmel format used by the AVR tools (`format=ATMEL`). The information stored in the MAP format is comprised of a symbol table and a table describing the assignment of source lines to machine addresses. A more detailed description of the MAP format can be found in [[Debug Files|File-Formats#debug-files]] The file's extension is `MAP`, `NOI`, resp. `OBJ`, depending on the chosen format. If no explicit format specification is done, the MAP format is chosen.
 
-- `noicemask [value]`: By default, AS lists only symbols from the CODE segment in NoICE debug info files. With this option and an integer value interpreted as a bit mask, symbols fom other segments may be added. The assignment of segments to bit positions may be taken from [[segments|File Formats#TabSegments]] table .
+- `noicemask [value]`: By default, AS lists only symbols from the CODE segment in NoICE debug info files. With this option and an integer value interpreted as a bit mask, symbols fom other segments may be added. The assignment of segments to bit positions may be taken from [[Codings of the `Segment` Field table|File Formats#table-codings-of-the-segment-field]].
 
 - `w`: suppress issue of warnings;
 
@@ -221,13 +221,13 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#sh
 
 - `r [n]`: issue warnings if situations occur that force a further pass. This information can be used to reduce the number of passes. You may optionally specify the number of the first pass where issuing of such messages shall start. Without this argument, warnings will come starting with the first pass. Be prepared for a bunch of messages!!
 
-- `relaxed`: this switch enables the RELAXED mode right from the beginning of the program, which otherwise has to be enabled by the pseudo instruction of sane name (see [[RELAXED|Pseudo-instructions#SectRELAXED]]).
+- `relaxed`: this switch enables the RELAXED mode right from the beginning of the program, which otherwise has to be enabled by the pseudo instruction of sane name (see [[RELAXED|Pseudo-instructions#relaxed]]).
 
-- `supmode`: this switch enables right from the beginning of the program usage of machine instructions that may only be used in the processor's supervisor mode (see [[SUPMODE, FPU, PMMU, CUSTOM|Pseudo-instructions#SectSUPMODE]]).
+- `supmode`: this switch enables right from the beginning of the program usage of machine instructions that may only be used in the processor's supervisor mode (see [[SUPMODE, FPU, PMMU, CUSTOM|Pseudo-instructions#supmode-fpu-pmmu-custom]]).
 
-- `Y`: This switch instructs AS to to suppress all messages about out-of-branch conditions, once the necessity for another pass is given. See [Forward References and Other Disasters](#ForwRefs) for the (rare) situations that might make use of this switch necessary.
+- `Y`: This switch instructs AS to to suppress all messages about out-of-branch conditions, once the necessity for another pass is given. See [Forward References and Other Disasters](#forward-references-and-other-disasters) for the (rare) situations that might make use of this switch necessary.
 
-- `cpu <name>`: this switch allows to set the target processor AS shall generate code for, in case the source file does not contain a `CPU` instruction and is not 68008 code. If the selected target supports CPU arguments (see [[CPU|Pseudo-instructions#SectCPU]]), they may be used on the command line as well.
+- `cpu <name>`: this switch allows to set the target processor AS shall generate code for, in case the source file does not contain a `CPU` instruction and is not 68008 code. If the selected target supports CPU arguments (see [[CPU|Pseudo-instructions#cpu]]), they may be used on the command line as well.
 
 - `alias <new>=<old>`: defines the processor type `<new>` to be an alias for the type `<old>`. See [Processor Aliases](#processor-aliases) for the sense of processor aliases.
 
