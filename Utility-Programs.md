@@ -4,7 +4,7 @@
 <!-- markdownlint-disable MD030 -->
 
 To simplify the work with the assembler's code format a bit, I added some tools to aid processing of code files. These programs are released under the same license terms as stated in section
-[[License Agreement|Introduction#SectLicense]]!
+[[License Agreement|Introduction#license-agreement]]!
 
 Common to all programs are the possible return codes they may deliver upon completion:
 
