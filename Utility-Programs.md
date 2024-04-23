@@ -68,7 +68,7 @@ Just like AS, BIND regards all command line arguments that do not start with a `
 
 Currently, BIND defines only one command line option:
 
-- `f <Header[,Header]>`: sets a list of record headers that should be copied. Records with other header IDs will not be copied. Without such an option, all records will be copied. The headers given in the list correspond to the `HeaderID` field of the record structure described in [[Code Files|File Formats#SectCodeFormat]]. Individual headers in this list are separated with commas.
+- `f <Header[,Header]>`: sets a list of record headers that should be copied. Records with other header IDs will not be copied. Without such an option, all records will be copied. The headers given in the list correspond to the `HeaderID` field of the record structure described in [[Code Files|File Formats#code-files]]. Individual headers in this list are separated with commas.
 
 For example, to filter all MCS-51 code out of a code file, use BIND in the following way:
 
@@ -190,7 +190,7 @@ In case the source file(s) not only contain data for the code segment, the switc
     -segment <name>
 ```
 
-allows to select the segment data is extracted from and converted to HEX format. The segment names are the same as for the `SEGMENT` pseudo instruction (see [[SEGMENT|Pseudo-instructions#SEGMENT]]). The TI DSK is a special case since it has the ability to distinguish between data and code in one file. If TI DSK is the output format, P2HEX will automatically extract data from both segments if no segment was specified explicitly.
+allows to select the segment data is extracted from and converted to HEX format. The segment names are the same as for the `SEGMENT` pseudo instruction (see [[SEGMENT|Pseudo-instructions#segment]]). The TI DSK is a special case since it has the ability to distinguish between data and code in one file. If TI DSK is the output format, P2HEX will automatically extract data from both segments if no segment was specified explicitly.
 Similar to the `-r` option, the argument
 
 ```asm
