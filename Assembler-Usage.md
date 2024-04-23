@@ -962,6 +962,12 @@ The result are processor aliases: the alias command line option allows to define
 There were two reasons to realize the definition of aliases by the command line and not by pseudo instructions: first, it would anyway be difficult to put the alias definitions together with register
 definitions into a single include file, because a program that wants to use such a file would have to include it before and after the CPU instruction - an imagination that lies somewhere between inelegant and impossible. Second, the definition in the command line allows to put the definitions in a key file that is executed automatically at startup via the `ASCMD` variable, without a need for the program to take any further care about this.
 
+[^Williams]: Steve Williams: _68030 Assembly Language Reference._ Addison-Wesley, Reading, Massachusetts, 1989
+[^Tosh900]: Toshiba Corp.: _16-Bit Microcontroller TLCS-900 Series Users Manual._ 1992
+[^HitH8_5]: Hitachi Semiconductor and IC Div.: _H8/500 Series Programming Manual._ (21-20, 1st Edition Feb. 1989)
+[^MitM16]: Mitsubishi Electric: _M16 Family Software Manual._ First Edition, Sept. 1994
+[^MitM16C]: Mitsubishi Electric: _M16C Software Manual._ First Edition, Rev. C, 1996
+
 <!-- markdownlint-enable MD036 -->
 <!-- markdownlint-enable MD030 -->
 <!-- markdownlint-enable MD025 -->
