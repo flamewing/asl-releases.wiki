@@ -21,7 +21,7 @@ In case that numeric or address specifications have to be given in the command l
 
 Unix shells however assign a special meaning to the dollar sign, which makes it necessary to escape a dollar sign with a backslash. The `0x` variant is definitely more comfortable in this case.
 
-Otherwise, calling conventions and variations are equivalent to those of AS (except for PLIST and AS2MSG); i.e. it is possible to store frequently used parameters in an environment variable (whose name is constructed by appending CMD to the program's name, i.e. `BINDCMD` for BIND), to negate options, and to use all upper- resp. lower-case writing (for details on this, see [[Start-Up Command, Parameters|Assembler Usage#SectCallConvention]]).
+Otherwise, calling conventions and variations are equivalent to those of AS (except for PLIST and AS2MSG); i.e. it is possible to store frequently used parameters in an environment variable (whose name is constructed by appending CMD to the program's name, i.e. `BINDCMD` for BIND), to negate options, and to use all upper- resp. lower-case writing (for details on this, see [[Start-Up Command, Parameters|Assembler-Usage#start-up-command-parameters]]).
 
 Address specifications always relate to the granularity of the processor currently in question; for example, on a PIC, an address difference of 1 means a word and not a byte.
 
