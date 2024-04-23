@@ -66,7 +66,7 @@ In case the target architecture supports instruction attributes to define the op
 
 _valid for: various, `SFRB` only MCS-51_
 
-These instructions act like `EQU`, but symbols defined with them are assigned to the directly addressable data resp. I/O segment, i.e. they are preferably used for the definition of (as the name lets guess) hardware registers mapped into the data res. I/O area. The allowed range of values is equal to the range allowed for `ORG` in the data segment (see [ORG](#SectORG)). The difference between `SFR` and `SFRB` is that `SFRB` marks the register as bit addressable, which is why AS generates 8 additional symbols which will be assigned to the bit segment and carry the names xx.0 to xx.7, e.g.
+These instructions act like `EQU`, but symbols defined with them are assigned to the directly addressable data resp. I/O segment, i.e. they are preferably used for the definition of (as the name lets guess) hardware registers mapped into the data res. I/O area. The allowed range of values is equal to the range allowed for `ORG` in the data segment (see [ORG](#org)). The difference between `SFR` and `SFRB` is that `SFRB` marks the register as bit addressable, which is why AS generates 8 additional symbols which will be assigned to the bit segment and carry the names xx.0 to xx.7, e.g.
 
 ```asm
     PSW     sfr     0d0h    ; results in PSW = D0H (data segment)
@@ -264,7 +264,7 @@ Though it always has the same syntax, this instruction has a slightly different 
 
 _valid for: 8X30x_
 
-`LIV` and `RIV` allow to define so-called "IV bus objects". These are groups of bits located in a peripheral memory cell with a length of 1 up to 8 bits, which can afterwards be referenced symbolically. The result is that one does not anymore have to specify address, position, and length separately for instructions that can refer to peripheral bit groups. As the 8X30x processors feature two peripheral address spaces (a "left" and a "right" one), there are two separate pseudo instructions. The parameters of these instructions are however equal: three parameters have to be given that specify address, start position and length. Further hints for the usage of bus objects can be found in [[8X30x|Processor-specific-Hints#8X30xSpec]].
+`LIV` and `RIV` allow to define so-called "IV bus objects". These are groups of bits located in a peripheral memory cell with a length of 1 up to 8 bits, which can afterwards be referenced symbolically. The result is that one does not anymore have to specify address, position, and length separately for instructions that can refer to peripheral bit groups. As the 8X30x processors feature two peripheral address spaces (a "left" and a "right" one), there are two separate pseudo instructions. The parameters of these instructions are however equal: three parameters have to be given that specify address, start position and length. Further hints for the usage of bus objects can be found in [[8X30x|Processor-specific-Hints#8x30x]].
 
 ### CHARSET
 
@@ -342,7 +342,7 @@ The second (optional) argument of `ENUMCONF` rules which address space the defin
         ENUMCONF 1,CODE
 ```
 
-defines that they should be assigned to the instruction address space. The names of the address spaces are the same as for the [`SEGMENT`](#SEGMENT) instruction, with the addition of `NOTHING` to generate typeless symbols again.
+defines that they should be assigned to the instruction address space. The names of the address spaces are the same as for the [`SEGMENT`](#segment) instruction, with the addition of `NOTHING` to generate typeless symbols again.
 
 ### PUSHV and POPV
 
@@ -369,17 +369,15 @@ AS checks at the end of a pass if there are stacks that are not empty and issues
 
 ## Code Modification
 
-<a name="SectORG"></a>
-
 ### ORG
 
 _valid for: all processors_
 
-`ORG` allows to load the internal address counter (of the assembler) with a new value. The value range depends on the currently selected segment and on the processor type (table [TabORG](#TabORG)). The lower bound is always zero, and the upper bound is the given value minus 1.
+`ORG` allows to load the internal address counter (of the assembler) with a new value. The value range depends on the currently selected segment and on the processor type (table [Address Ranges for `ORG` table](#table-address-ranges-for-org)). The lower bound is always zero, and the upper bound is the given value minus 1.
 
-**CAUTION**: If the `PHASE` instruction is also used, one has to keep in mind that the argument of `ORG` always is the _load address_ of the code. Expressions using the $ or symbol to refer to the current program counter however deliver the _execution address_ of the code and do not yield the desired result when used as argument for `ORG`. The `RORG` statement ([RORG](#SectRORG)) should be used in such cases.
+**CAUTION**: If the `PHASE` instruction is also used, one has to keep in mind that the argument of `ORG` always is the _load address_ of the code. Expressions using the $ or symbol to refer to the current program counter however deliver the _execution address_ of the code and do not yield the desired result when used as argument for `ORG`. The `RORG` statement ([RORG](#rorg)) should be used in such cases.
 
-#### **Table:** Address Ranges for `ORG`<div id="TabORG"></div>
+#### **Table:** Address Ranges for `ORG`
 
 <!-- markdownlint-disable MD033-->
 
@@ -520,15 +518,11 @@ In case that different variations in a processor family have address spaces of d
 
 `ORG` is mostly needed to give the code a new starting address or to put different, non-continuous code parts into one source file. In case there is no explicit other value listet in a table entry, the initial address for this segment (i.e. the start address used without `ORG`) is 0.
 
-<a name="SectRORG"></a>
-
 ### RORG
 
 _valid for: all processors_
 
 `RORG` modifies the program counter just like `ORG`, however it does not expect an absolute address as argument. Instead, it expects a relative value (positive or negative) that is added to the current program counter. A possible application of this statement is the reservation of a certain amount of address space, or the use in code parts that are included multiple times (e.g. via macros or includes) and that shall be position-independent. Another application is the use in code that has an execution address different from the load address (i.e. the `PHASE` statement is used). There is no symbol to refer to the current _load address_, but it can be referred to indirectly via the `RORG` statement.
-
-<a name="SectCPU"></a>
 
 ### CPU
 
@@ -641,7 +635,7 @@ The processors can roughly be distinguished in families, inside the families dif
 
 26. 8080 → 8085 → 8085UNDOC
 
-    The 8085 knows the additional commands `RIM` and `SIM` for controlling the interrupt mask and the two I/O-pins. The type `8085UNDOC` enables additional instructions that are not documented by Intel. These instructions are documented in section [[8085UNDOC|Processor-specific-Hints#8085Spec).
+    The 8085 knows the additional commands `RIM` and `SIM` for controlling the interrupt mask and the two I/O-pins. The type `8085UNDOC` enables additional instructions that are not documented by Intel. These instructions are documented in section [[8085UNDOC|Processor-specific-Hints#8085undoc).
 
 27. 8086 → 80186 → V30 → V35
 
@@ -692,7 +686,7 @@ The processors can roughly be distinguished in families, inside the families dif
 
 39. 96C141, 93C141
 
-    These two processors represent the two variations of the processor family: TLCS-900 and TLCS-900L. The differences of these two variations will be discussed in detail in [[TLCS-900(L)|Processor-specific-Hints#TLCS900Spec]].
+    These two processors represent the two variations of the processor family: TLCS-900 and TLCS-900L. The differences of these two variations will be discussed in detail in [[TLCS-900(L)|Processor-specific-Hints#tlcs-900l]].
 
 40. 90C141
 
@@ -960,8 +954,6 @@ Some targets define options or variants that are so fundamental for operation, t
 
 See the respective section with processor-specific hints to check whether a certain target supports such options.
 
-<a name="SectSUPMODE"></a>
-
 ### SUPMODE, FPU, PMMU, CUSTOM
 
 _SUPMODE valid for: 680x0, i960, TLCS-900, SH7000, i960, 29K, XA, PowerPC, M\*Core, and TMS9900_
@@ -1069,8 +1061,6 @@ After this switch has been set to `ON`, AS will assume that the processor's prog
 
 This switch is set to `OFF` by default, and its current setting may be read from a symbol with same name.
 
-<a name="SEGMENT"></a>
-
 ### SEGMENT
 
 _valid for: all processors_
@@ -1088,7 +1078,7 @@ Some microcontrollers and signal processors know various address ranges, which d
 - `ROMDATA`: constant ROM of the NEC signal processors;
 - `EEDATA`: built-in EEPROM.
 
-See also [ORG](#SectORG) for detailed information about address ranges and initial values of the segments. Depending on the processor family, not all segment types will be permitted.
+See also [ORG](#org) for detailed information about address ranges and initial values of the segments. Depending on the processor family, not all segment types will be permitted.
 
 The bit segment is managed as if it would be a byte segment, i.e. the addresses will be incremented by 1 per bit.
 
@@ -1226,7 +1216,7 @@ These processors contain a lot of registers whose contents AS has to know in ord
 | X      | index register width | 0 or 1      | 0       |
 | M      | accumulator width    | 0 or 1      | 0       |
 
-To avoid endless repetitions, see section [[MELPS-7700/65816|Processor-specific-Hints#MELPS7700Spec]] for instructions how to use these registers. The handling is otherwise similar to the 8086, i.e. multiple values may be set with one instruction and no code is generated that actually loads the registers with the given values. This is again up to the programmer!
+To avoid endless repetitions, see section [[MELPS-7700/65816|Processor-specific-Hints#melps-770065816]] for instructions how to use these registers. The handling is otherwise similar to the 8086, i.e. multiple values may be set with one instruction and no code is generated that actually loads the registers with the given values. This is again up to the programmer!
 
 #### MCS-196/296
 
@@ -1415,7 +1405,7 @@ _valid for: 8008, 8080/8085_
 
 With `ON` as argument, one can optionally write (almost) all 8008/8080 instructions in the form Zilog defined them for the Z80. For instance, you simply use `LD` with self-explaining operands instead of `MVI, LXI, MOV, STA, LDA, SHLD, LHLD, LDAX, STAX` or `SPHL`.
 
-Since some mnemonics have a different meaning in 8008/8080 and Z80 syntax, it is not possible to program in 'Z80 style' all the time, unless the '8080 syntax' is turned off entirely by using `EXCLUSIVE` as argument. The details of this operation mode can be looked up in [[8080/8085|Processor-specific-Hints#8080Spec]].
+Since some mnemonics have a different meaning in 8008/8080 and Z80 syntax, it is not possible to program in 'Z80 style' all the time, unless the '8080 syntax' is turned off entirely by using `EXCLUSIVE` as argument. The details of this operation mode can be looked up in [[8080/8085|Processor-specific-Hints#80808085]].
 
 A built-in symbol of same name allows to query the operation mode. The mapping is `0=OFF`, `1=ON`, and `2=EXCLUSIVE`.
 
@@ -1440,7 +1430,7 @@ If not explicitly mentioned otherwise, all instructions for data deposition (not
 
 _valid for: 680x0, M\*Core, 68xx, H8, SH7x00, DSP56xxx, XA, ST7/STM8, MN161x_
 
-This instruction places one or several constants of the type specified by the attribute into memory. The attributes are the same ones as defined in section [2.4](#AttrTypes), and there is additionally the possibility for byte constants to place string constants in memory, like
+This instruction places one or several constants of the type specified by the attribute into memory. The attributes are the same ones as defined in [[Format of the Input Files|Assembler-Usage#format-of-the-input-files]], and there is additionally the possibility for byte constants to place string constants in memory, like
 
 ```asm
 String  dc.B "Hello world!\0"
@@ -1775,8 +1765,6 @@ Now we finally reach the things that make a macro assembler different from an or
 
 When speaking about 'macros', I generally mean a sequence of (machine or pseudo) instructions which are united to a block by special statements and can then be treated in certain ways. The assembler knows the following statements to work with such blocks:
 
-<a name="SectMacros"></a>
-
 ### MACRO
 
 is probably the most important instruction for macro programming. The instruction sequence
@@ -1787,7 +1775,7 @@ is probably the most important instruction for macro programming. The instructio
         ENDM
 ```
 
-defines the macro `<name>` to be the enclosed instruction sequence. This definition by itself does not generate any code! In turn, from now on the instruction sequence can simply be called by the name, the whole construct therefore shortens and simplifies programs. A parameter list may be added to the macro definition to make things even more useful. The parameters' names have to be separated by commas (as usual) and have to conform to the conventions for symbol names (see section [2.6](#SectSymConv)) - like the macro name itself.
+defines the macro `<name>` to be the enclosed instruction sequence. This definition by itself does not generate any code! In turn, from now on the instruction sequence can simply be called by the name, the whole construct therefore shortens and simplifies programs. A parameter list may be added to the macro definition to make things even more useful. The parameters' names have to be separated by commas (as usual) and have to conform to the conventions for symbol names (see [[Symbol Conventions|Assembler-Usage#symbol-conventions]]) - like the macro name itself.
 
 **Note:** AS defines `ENDR` as a synonym of `ENDM`, which can be used whenever `ENDM` is used.
 
@@ -1989,11 +1977,11 @@ If a macro is being called, the macro's body is included in the assembly listing
 - Instructions for conditional assembly plus any source lines that have _not_ been assembled due to conditional assembly. Since conditional assembly may depend on macro arguments, this subset may also vary.
 - All remaining source lines that do not fall under the first two categories.
 
-Which parts occur in the listing may be defined individually for every macro. When defining a macro, the default is the set defined by the most recent `MACEXP_DFT` instruction ([MACEXPDFT](#MACEXPDFT)). If one of the `EXPAND/NOEXPAND`, `EXPIF/NOEXPIF` `EXPMACRO/NOEXPMACRO`, or `EXPREST/NOEXPREST` directives is used in the macro's definition, they act _additionally_, but with higher preference. For instance, if expansion had been disabled completely (`MACEXP_DFT OFF`), adding the directive `EXPREST` has the effect that when using this macro, only lines are written to the listing that remain after conditional assembly and are no macro definitions themselves.
+Which parts occur in the listing may be defined individually for every macro. When defining a macro, the default is the set defined by the most recent `MACEXP_DFT` instruction ([MACEXP_DFT and MACEXP_OVR](#macexp_dft-and-macexp_ovr)). If one of the `EXPAND/NOEXPAND`, `EXPIF/NOEXPIF` `EXPMACRO/NOEXPMACRO`, or `EXPREST/NOEXPREST` directives is used in the macro's definition, they act _additionally_, but with higher preference. For instance, if expansion had been disabled completely (`MACEXP_DFT OFF`), adding the directive `EXPREST` has the effect that when using this macro, only lines are written to the listing that remain after conditional assembly and are no macro definitions themselves.
 
 In consequence, changing the set via `MACEXP_DFT` has no effect on macros that have been _defined before_ this statement. The listing's section shows for defined macros the effective set of expansion directives. The list given in curly braces is shortened so that it only contains the last (and therefore valid) directive for a certain class of source lines. A `NOIF` given via `MACEXP_DFT` will therefore not show up if the directive `EXPIF` had been given specifically for this macro.
 
-There might be cases where it is useful to override the expansion rules for a certain macro, regardless whether they were given by `MACEXP_DFT` or individual directives. The statement `MACEXP_OVR` ([MACEXPOVR](#MACEXPOVR)) exists for such cases. It only has an effects on macros subsequently being _expanded_. Once again, directives given by this instruction are regarded in addition to a macro's rules, and they do with higher priority. A `MACEXP_OVR` without any arguments disables such an override.
+There might be cases where it is useful to override the expansion rules for a certain macro, regardless whether they were given by `MACEXP_DFT` or individual directives. The statement `MACEXP_OVR` ([MACEXP_DFT and MACEXP_OVR](#macexp_dft-and-macexp_ovr)) exists for such cases. It only has an effects on macros subsequently being _expanded_. Once again, directives given by this instruction are regarded in addition to a macro's rules, and they do with higher priority. A `MACEXP_OVR` without any arguments disables such an override.
 
 ### IRP
 
@@ -2132,8 +2120,6 @@ In case `SHIFT` ist already a machine instruction for a certain target, one has 
 ### MAXNEST
 
 `MAXNEST` allows to adjust how often a macro may be called recursively before AS terminates with an error message. The argument may be an arbitrary positive integer value, with the special value 0 turning the this security brake completely off (be careful with that...). The default value for the maximum nesting level is 256; its current value may be read from the integer symbol of same name.
-
-<a name="SectFUNCTION"></a>
 
 ### FUNCTION
 
@@ -2346,7 +2332,7 @@ In addition to `IF`, the following further conditional statements are defined:
 - `IFNDEF <symbol>`: counterpart to `IFDEF`.
 - `IFUSED <symbol>`: true if if the given symbol has been referenced at least once up to now.
 - `IFNUSED <symbol>`: counterpart to `IFUSED`.
-- `IFEXIST <name>`: true if the given file exists. The same rules for search paths and syntax apply as for the `INCLUDE` instruction (see section [3.9.2](#SectInclude)).
+- `IFEXIST <name>`: true if the given file exists. The same rules for search paths and syntax apply as for the `INCLUDE` instruction (see section [INCLUDE](#include)).
 - `IFNEXIST <name>`: counterpart to `IFEXIST`.
 - `IFB <arg-list>`: true if all arguments of the parameter list are empty strings.
 - `IFNB <arg-list>`: counterpart to `IFB`.
@@ -2426,11 +2412,9 @@ In case `PAGE` is already a machine instruction on the selected processor target
 
 `NEWPAGE <number>` may therefore result in changes in different digits, depending on the current chapter depth. An automatic form feed due to a line counter overflow or a `NEWPAGE` without parameter is equal to `NEWPAGE 0`. Previous to the output of the symbol table, an implicit `NEWPAGE <maximum up to now>` is done to start a new 'main chapter'.
 
-<a name="MACEXPDFT"></a><a name="MACEXPOVR"></a>
-
 ### MACEXP_DFT and MACEXP_OVR
 
-Once a macro is tested and 'done', one might not want to see it in the listing when it is used. As described in the section about defining and using macros ([SectMacros](#SectMacros)), additional arguments to the `MACRO` statement allow to control whether a macro's body is expanded upon its usage and if yes, which parts of it. In case that several macros are defined in a row, it is not necessary to give these directives for every single macro. The pseudo instruction `MACEXP_DFT` defines for all following macros which parts shall be expanded upon invocation of the macro:
+Once a macro is tested and 'done', one might not want to see it in the listing when it is used. As described in the section about defining and using macros ([MACRO](#macro)), additional arguments to the `MACRO` statement allow to control whether a macro's body is expanded upon its usage and if yes, which parts of it. In case that several macros are defined in a row, it is not necessary to give these directives for every single macro. The pseudo instruction `MACEXP_DFT` defines for all following macros which parts shall be expanded upon invocation of the macro:
 
 - `ON` resp. `OFF` enable or disable expansion completely.
 - The arguments `IF` resp. `NOIF` enable or disable expansion of instructions for conditional assembly, plus the expansion of code parts the were excluded because of conditional assembly.
@@ -2508,15 +2492,13 @@ For the Epson printer already mentioned above, a title line shall be written in 
 
 ### RADIX
 
-`RADIX` with a numerical argument between 2 and 36 sets the default numbering system for integer constants, i.e. the numbering system used if nothing else has been stated explicitly. The default is 10, and there are some possible pitfalls to keep in mind which are described in section [2.9.1](#SectIntConsts).
+`RADIX` with a numerical argument between 2 and 36 sets the default numbering system for integer constants, i.e. the numbering system used if nothing else has been stated explicitly. The default is 10, and there are some possible pitfalls to keep in mind which are described in [[Integer Constants|Assembler-Usage#integer-constants]].
 
 Independent of the current setting, the argument of `RADIX` is _always decimal_; furthermore, no symbolic or formula expressions may be used as argument. Only use simple constant numbers!
 
 ### OUTRADIX
 
-`OUTRADIX` can in a certain way be regarded as the opposite to `RADIX`: This statement allows to configure which numbering system to use for integer results when `\{...}` constructs are used in string constants (see section [2.9.3](#SectStringConsts)). Valid arguments range again from 2 to 36, while the default is 16.
-
-<a name="ChapLocSyms"></a>
+`OUTRADIX` can in a certain way be regarded as the opposite to `RADIX`: This statement allows to configure which numbering system to use for integer results when `\{...}` constructs are used in string constants (see section [[String Constants|Assembler-Usage#string-constants]]). Valid arguments range again from 2 to 36, while the default is 16.
 
 ## Local Symbols
 
@@ -2609,9 +2591,7 @@ sym     EQU        15
         ENDSECTION ModuleB
 ```
 
-When looking up a symbol, AS first searches for a symbol assigned to the current section, and afterwards traverses the list of parent sections until the global symbols are reached. In our example, the individual sections see the values given in table [TabSymErg](#TabSymErg) for the symbol `sym`:
-
-<a name="TabSymErg"></a>
+When looking up a symbol, AS first searches for a symbol assigned to the current section, and afterwards traverses the list of parent sections until the global symbols are reached. In our example, the individual sections see the values given in [Valid values for the Individual Sections table](#table-valid-values-for-the-individual-sections) for the symbol `sym`:
 
 #### **Table:** Valid values for the Individual Sections
 
@@ -2852,8 +2832,6 @@ Programs can this way configure themselves dynamically during assembly and one c
 
 `READ` may either have one or two parameters because the prompting message is optional. AS will print a message constructed from the symbol's name if it is omitted.
 
-<a name="SectINTSYNTAX"></a>
-
 ### INTSYNTAX
 
 _valid for: all processors_
@@ -2865,8 +2843,6 @@ This instruction allows to modify the set of notations for integer constants in 
 ```
 
 has the result that a leading zero marks a hexadecimal instead of an octal constant, a common usage on some assemblers for the SC/MP. The notations' identifiers can be found in [[Defined Numbering Systems and Notations table|Assembler-Usage#table-defined-numbering-systems-and-notations]]. There is no limit on combining notations, except when they contradict each other. For instance, it would not be allowed to enable `0oct` and `0hex` at the same time.
-
-<a name="SectRELAXED"></a>
 
 ### RELAXED
 
