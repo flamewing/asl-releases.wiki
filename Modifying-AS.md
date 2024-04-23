@@ -122,7 +122,7 @@ Yet another bit of machine dependence, however one you do not have to spend atte
 
 #### headids.c
 
-At this place, all processor families supported by AS are collected with their header IDs (see chapter [5.1](#SectCodeFormat)) and the output format to be used by default by P2HEX. The target of this table is to centralize the addition of a new processor as most as possible, i.e. in contrast to earlier versions of AS, no further modifications of tool sources are necessary.
+At this place, all processor families supported by AS are collected with their header IDs (see [[Code Files|File Formats#code-files]]) and the output format to be used by default by P2HEX. The target of this table is to centralize the addition of a new processor as most as possible, i.e. in contrast to earlier versions of AS, no further modifications of tool sources are necessary.
 
 #### ioerrs.c
 
