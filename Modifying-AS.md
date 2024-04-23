@@ -271,7 +271,7 @@ As already mentioned, source files are pure ASCII files; national special charac
 | `&ntilde; &Ntilde;`                   | ñ Ñ                   |
 | `&aring; &Aring;`                     | åÅ                    |
 | `&aelig; &Aelig;`                     | æÆ                    |
-| `&iquest; &iexcl;`                    | inverted ! or ?       |
+| `&iquest; &iexcl;`                    | ¿ ¡ (inverted ! or ?) |
 
 ## Creation of Documentation
 
