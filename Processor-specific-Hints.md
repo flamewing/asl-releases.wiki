@@ -1440,7 +1440,7 @@ there is another supported syntax variant:
 
 which used to be common in UNIX environments.
 
-## uPD78(C)1x
+## μPD78(C)1x
 
 For relative, unconditional instructions, there is the `JR` instruction (branch distance -32...+31, one byte), and the `JRE` instruction (branch distance -256...+255, two bytes). AS furthermore knows the `J` pseudo instruction, which automatically selects the shortest possible variant.
 
