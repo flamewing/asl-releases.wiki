@@ -5,13 +5,19 @@
 <!-- markdownlint-disable MD030 -->
 <!-- markdownlint-disable MD036 -->
 
-> _Scotty: Captain, we din' can reference it!
-> Kirk: Analysis, Mr. Spock?
-> Spock: Captain, it doesn't appear in the symbol table.
-> Kirk: Then it's of external origin?
-> Spock: Affirmative.
-> Kirk: Mr. Sulu, go to pass two.
-> Sulu: Aye aye, sir, going to pass two._
+> _Scotty: Captain, we din' can reference it!_
+>
+> _Kirk: Analysis, Mr. Spock?_
+>
+> _Spock: Captain, it doesn't appear in the symbol table._
+>
+> _Kirk: Then it's of external origin?_
+>
+> _Spock: Affirmative._
+>
+> _Kirk: Mr. Sulu, go to pass two._
+>
+> _Sulu: Aye aye, sir, going to pass two._
 
 ## Delivery
 
@@ -49,6 +55,7 @@ A list of the files found in every binary distribution is given in the following
 | **Directory INCLUDE** | <!-- empty -->                                                                           |
 | `BITFUNCS.INC`        | functions for bit manipulation                                                           |
 | `CTYPE.INC`           | functions for classification of characters                                               |
+| `EBCDIC.INC` | EBCDIC/code page 037 definitions |
 | `80C50X.INC`          | register addresses SAB C50x                                                              |
 | `80C552.INC`          | register addresses 80C552                                                                |
 | `H8_3048.INC`         | register addresses H8/3048                                                               |
@@ -79,6 +86,7 @@ A list of the files found in every binary distribution is given in the following
 | `REGST6.INC`          | register and macro definitions ST6                                                       |
 | `REGST7.INC`          | register and macro definitions ST7                                                       |
 | `REGSTM8.INC`         | register and macro definitions STM8                                                      |
+| `REGV60.INC` | register addresses NEC V60 |
 | `REGST9.INC`          | register and macro definitions ST9                                                       |
 | `REGZ380.INC`         | register addresses Z380                                                                  |
 | `STDDEF04.INC`        | register addresses 6804                                                                  |
@@ -183,7 +191,7 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#sh
 
 - `g [format]`: This switch instructs AS to create an additional file that contains debug information for the program. Allowed formats are the AS-specific MAP format (`format=MAP`), a NoICE-compatible command file (`format=NOICE`), and the Atmel format used by the AVR tools (`format=ATMEL`). The information stored in the MAP format is comprised of a symbol table and a table describing the assignment of source lines to machine addresses. A more detailed description of the MAP format can be found in [[Debug Files|File-Formats#debug-files]] The file's extension is `MAP`, `NOI`, resp. `OBJ`, depending on the chosen format. If no explicit format specification is done, the MAP format is chosen.
 
-- `noicemask [value]`: By default, AS lists only symbols from the CODE segment in NoICE debug info files. With this option and an integer value interpreted as a bit mask, symbols fom other segments may be added. The assignment of segments to bit positions may be taken from [[Codings of the `Segment` Field table|File Formats#table-codings-of-the-segment-field]].
+- `noicemask [value]`: By default, AS lists only symbols from the CODE segment in NoICE debug info files. With this option and an integer value interpreted as a bit mask, symbols fom other segments may be added. The assignment of segments to bit positions may be taken from [[Codings of the `Segment` Field table|File-Formats#table-codings-of-the-segment-field]].
 
 - `w`: suppress issue of warnings;
 
@@ -207,9 +215,9 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#sh
 
 - `A`: stores the list of global symbols in another, more compact form. Use this option if the assembler crashes with a stack overflow because of too long symbol tables. Sometimes this option can increase the processing speed of the assembler, but this depends on the sources.
 
-- `x`: Sets the level of detail for error messages. The level is increased resp. decreased by one each time this option is given. While on level 0 (default) only the error message itself is printed, an extended message is added beginning at level 1 that should simplify the identification of the error's cause. [[Error Messages]]) lists which error messages carry which extended messages. At level 2 (maximum), the source line containing the error is additionally printed.
+- `x`: Sets the level of detail for error messages. The level is increased resp. decreased by one each time this option is given. While on level 0 (default) only the error message itself is printed, an extended message is added beginning at level 1 that should simplify the identification of the error's cause. [[Error messages|Error-Messages]] lists which error messages carry which extended messages. At level 2 (maximum), the source line containing the error is additionally printed.
 
-- `n`: If this option is set, the error messages will be issued additionally with their error number (see [[Error Messages]]). This is primarily intended for use with shells or IDE's to make the identification of errors easier by those numbers.
+- `n`: If this option is set, the error messages will be issued additionally with their error number (see [[Error messages|Error-Messages]]). This is primarily intended for use with shells or IDE's to make the identification of errors easier by those numbers.
 
 - `U`: This option switches AS to the case-sensitive mode, i.e. upper and lower case in the names of symbols, sections, macros, character sets, and user-defined functions will be distinguished. This is not the case by default.
 
@@ -227,7 +235,7 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#sh
 
 - `Y`: This switch instructs AS to to suppress all messages about out-of-branch conditions, once the necessity for another pass is given. See [Forward References and Other Disasters](#forward-references-and-other-disasters) for the (rare) situations that might make use of this switch necessary.
 
-- `cpu <name>`: this switch allows to set the target processor AS shall generate code for, in case the source file does not contain a `CPU` instruction and is not 68008 code. If the selected target supports CPU arguments (see [[CPU|Pseudo-instructions#cpu]]), they may be used on the command line as well.
+- `cpu <name>`: this switch allows to set the target processor AS shall generate code for, in case the source file does not contain a `CPU` instruction . If the selected target supports CPU arguments (see [[CPU|Pseudo-instructions#cpu]]), they may be used on the command line as well.
 
 - `alias <new>=<old>`: defines the processor type `<new>` to be an alias for the type `<old>`. See [Processor Aliases](#processor-aliases) for the sense of processor aliases.
 
@@ -243,7 +251,7 @@ Concerning effect and function of the SHARED-symbols please see [Share File](#sh
 
 As long as switches require no arguments and their concatenation does not result in a multi-letter switch, it is possible to specify several switches at one time, as in the following example :
 
-```sh
+```dosbat
 as test*.asm firstprog -cl /i c:\as\8051\include
 ```
 
@@ -253,7 +261,7 @@ This example shows that the assembler assumes `ASM` as the default extension for
 
 A bit of caution should be applied when using switches that have optional arguments: if a file specification immediately follows such a switch without the optional argument, AS will try to interpret the file specification as argument - what of course fails:
 
-```sh
+```dosbat
 as -g test.asm
 ```
 
@@ -261,7 +269,7 @@ The solution in this case would either be to move the -g option the end or to sp
 
 Beside from specifying options in the command line, permanently needed options may be placed in the environment variable `ASCMD` . For example, if someone always wants to have assembly listings and has a fixed directory for include files, he can save a lot of typing with the following command:
 
-```sh
+```dosbat
 set ascmd=-L -i c:\as\8051\include
 ```
 
@@ -269,13 +277,13 @@ The environment options are processed before the command line, so options in the
 
 In the case of very long path names, space in the `ASCMD` variable may become a problem. For such cases a key file may be the alternative, in which the options can be written in the same way as in the command line or the `ASCMD` -variable. But this file may contain several lines each with a maximum length of 255 characters. In a key file it is important, that for options which require an argument, switches and argument have to be written in the **same** line. AS gets informed of the name of the key file by a `@` ahead in the `ASCMD` variable, e.g.
 
-```sh
+```dosbat
 set ASCMD=@c:\as\as.key
 ```
 
 In order to neutralize options in the `ASCMD` variable (or in the key file), prefix the option with a plus sign. For example, if you do not want to generate an assembly listing in an individual case, the option can be retracted in this way:
 
-```sh
+```dosbat
 as +L <file>
 ```
 
@@ -283,7 +291,7 @@ Naturally it is not consequently logical to deny an option by a plus sign.... UN
 
 References to key files may not only come from the `ASCMD` variable, but also directly from the command line. Similarly to the `ASCMD` variable, prepend the file's name with a character:
 
-```sh
+```dosbat
 as @<file> ....
 ```
 
@@ -293,7 +301,7 @@ Referencing a key file from a key file itself is not allowed and will be answere
 
 In case that you like to start AS from another program or a shell and this shell hands over only lower-case or capital letters in the command line, the following workaround exists: if a tilde ( `~` ) is put in front of an option letter, the following letter is always interpreted as a lower-case letter. Similarly a `#` demands the interpretation as a capital letter. For example, the following transformations result for:
 
-```sh
+```dosbat
 /~I ---> /i
 -#u ---> -U
 ```
@@ -416,13 +424,13 @@ The parts mentioned so far as well as the list of all macros/functions defined c
 
 All bits are set to 1 by default, when using the switch
 
-```sh
+```dosbat
 -t <mask>
 ```
 
 Bits set in `<mask>` are cleared, so that the respective listing parts are suppressed. Accordingly it is possible to switch on single parts again with a plus sign, in case you had switched off too much with the `ASCMD` variable... If someone wants to have, for example, only the symbol table, it is enough to write:
 
-```sh
+```dosbat
 -t 2
 ```
 
@@ -443,6 +451,16 @@ symbol <symbol name> (=<value>,<file>/<line>):
 The cross reference list lists for every symbol in which files and lines it has been used. If a symbol was used several times in the same line, this would be indicated by a number in brackets behind the line number. If a symbol was never used, it would not appear in the list; The same is true for a file that does not contain any references for the symbol in question.
 
 **CAUTION!** AS can only print the listing correctly if it was previously informed about the output media's page length and width! This has to be done with the `PAGE` instruction (see there). The preset default is a length of 60 lines and an unlimited line width.
+
+### Unknown values in listings
+
+Listing code is shown in units appropriate to the target and segment: bytes,
+16-bit or 32-bit words, or shorter instruction words such as the PDP-8's
+12-bit words. DSP56K listings use 24-bit words. On supported targets, fields whose values are unknown in the
+first pass are shown as question marks. `-no-list-unknown-values` disables
+this marking; `-list-unknown-values` enables it. Support initially covers
+65xx, 8080/8085, Z80/eZ80/Z180/Z280/Z380, MCS-48/51/251,
+8086/V20–V55, AVR, TMS370, MCS-96, and 6800/6805/68HC08/6809/68HC11/68HC12, 68xxx/ColdFire, PowerPC, and DSP56000/56300.
 
 ## Symbol Conventions
 
@@ -474,7 +492,7 @@ The following table shows the most important symbols which are predefined by AS.
 
 Additionally some pseudo instructions define symbols that reflect the value that has been set with these instructions. Their descriptions are explained at the individual commands belonging to them.
 
-A hidden feature (that has to be used with care) is that symbol names may be assembled from the contents of string symbols. This can be achieved by framing the string symbol's name with braces and inserting it into the new symbol's name. This allows for example to define a symbol's name based on the value of another symbol:
+A hidden feature (that has to be used with care) is that symbol names may be assembled from the contents of string symbols. This can be achieved by framing the string symbol's name with curly braces and inserting it into the new symbol's name. This allows for example to define a symbol's name based on the value of another symbol:
 
 ```asm
 cnt             set     cnt+1
@@ -487,7 +505,7 @@ skip{temp}:     nop
 
 **CAUTION:** The programmer has to assure that only valid symbol names are generated!
 
-A complete list of all symbols predefined by AS can be found in appendix [[Predefined Symbols]].
+A complete list of all symbols predefined by AS can be found in [[Predefined Symbols|Predefined-Symbols]].
 
 Apart from its value, every symbol also owns a marker which signifies to which _segment_ it belongs. Such a distinction is mainly needed for processors that have more than one address space. The additional information allows AS to issue a warning when a wrong instruction is used to access a symbol from a certain address space. A segment attribute is automatically added to a symbol when is gets defined via a label or a special instruction like `BIT` ; a symbol defined via the "allround instructions" `SET` resp. `EQU` is however "typeless", i.e. its usage will never trigger warnings. A symbol's segment attribute may be queried via the built-in function `SYMTYPE` , e.g.:
 
@@ -499,6 +517,15 @@ Attr    equ     symtype(Label)  ; results in 1
 ```
 
 The individual segment types have the assigned numbers listed in the following table. Register symbols which do not really fit into the order of normal symbols are explained in [Register Symbols](#register-symbols). The `SYMTYPE` function delivers -1 as result when called with an undefined symbol as argument. However, if all you want to know is whether a symbol is defined or not, you may as well use the `DEFINED` function.
+
+### Symbol existence across passes
+
+`SYMEXIST(symbol)` and `IFSYMEXIST symbol` query whether a symbol is in the
+symbol table. A forward declaration is absent in the first pass and present
+in subsequent passes. `IFNSYMEXIST` reverses this condition. In contrast,
+`DEFINED(expression)` and `IFDEF expression` check definitions encountered
+up to the current point in the source, including every symbol in an expression.
+The fork also recognizes macro and function names in `IFDEF` and `IFNDEF`.
 
 ##### **Table:** return values of the `SYMTYPE` function
 
@@ -548,7 +575,7 @@ Apart from plus and minus, _defining_ nameless temporary symbols also exists in 
 Nameless temporary symbols are usually used in constructs that fit on one screen page, like skipping a few machine instructions or tight loops - things would become too puzzling otherwise (this only a good advice, however...). An example for this is the following piece of code, this time as 65xx code:
 
 ```asm
-cpu     6502
+        cpu     6502
 
 -       ldx     #00
 -       dex
@@ -629,7 +656,7 @@ Valid digits are numbers from 0 to 9 and letters from A to Z (value 10 to 35) up
 
 Quite tricky is furthermore that the higher the default numbering system set via `RADIX` becomes, the more letters used to denote numbering systems in Intel and C syntax become 'eaten'. For example, you cannot write binary constants anymore after a `RADIX 16` , and starting at `RADIX 18` , the Intel syntax even doesn't allow to write hexadecimal constants any more. Therefore **CAUTION!**
 
-[[Pseudo-Instructions and Integer Syntax]] lists which syntax is used by which target by default. Independent of this default, there is always the option to add or delete individual syntax variants via the `INTSYNTAX` instruction (see [[INTSYNTAX|Pseudo-instructions#intsyntax]]). The names listed as _Ident_, prefixed with a plus or minus sign, serve as arguments to this instruction.
+[[Pseudo-Instructions and Integer Syntax|Pseudo-Instructions-and-Integer-Syntax]] lists which syntax is used by which target by default. Independent of this default, there is always the option to add or delete individual syntax variants via the `INTSYNTAX` instruction (see [[INTSYNTAX|Pseudo-instructions#intsyntax]]). The names listed as _Ident_, prefixed with a plus or minus sign, serve as arguments to this instruction.
 
 The `RELAXED` instruction (see [[RELAXED|Pseudo-instructions#relaxed]]) serves as a sort 'global enable switch': in relaxed mode, all notations may be used, independent of the selected target processor. The result is that an arbitrary syntax may be used (possibly loosing compatibility to standard assemblers).
 
@@ -673,7 +700,7 @@ Some frequently used control characters can also be reached with the following a
 
 Both upper and lower case characters may be used for the identification letters.
 
-By means of this escape character, you can even work formula expressions into a string, if they are enclosed by braces: e.g.
+By means of this escape character, you can even work formula expressions into a string, if they are enclosed by curly braces: e.g.
 
 ```asm
 message "root of 81 : \{sqrt(81)}"
@@ -732,9 +759,7 @@ Important: using the correct quotation is not necessary if the character string 
 
 ### Evaluation
 
-The calculation of intermediary results within formula expressions is always done with the highest available resolution, i.e. 32 or 64 bits for integer numbers, 80 bit for floating point numbers and 255 characters for strings. An possible test of value range overflows is done only on the final result.
-
-The portable C version only supports floating point values up to 64 bits (resulting in a maximum value of roughly 10^308), but in turn features integer lengths of 64 bits on some platforms.
+Expressions use the highest supported host precision: 64-bit integers, and IEEE double or extended floating point. The approximate finite floating-point range is ±1.8 × 10^308 for double and ±1.1 × 10^4932 for extended precision. `FLOATMAX` reports the actual host limit. Range checks for the requested operand type apply to the final result.
 
 ### Operators
 
@@ -820,6 +845,8 @@ In addition to the operators, the assembler defines another line of primarily tr
 | FIRSTBIT    | lowest 1-bit                           | integer                     | integer                            |
 | LASTBIT     | highest 1-bit                          | integer                     | integer                            |
 | BITPOS      | unique 1-bit                           | integer                     | integer                            |
+| PHYS2CPU    | physical to CPU address mapping        | integer                     | integer                            |
+| CPU2PHYS    | CPU to physical address mapping        | integer                     | integer                            |
 | SGN         | sign (0/1/-1)                          | floating point or integer   | integer                            |
 | ABS         | absolute value                         | integer or floating point   | integer or floating point          |
 | TOUPPER     | matching capital                       | integer                     | integer                            |
@@ -923,7 +950,7 @@ Admittedly, this was quite a lengthy excursion, but I thought it was necessary. 
 
 ## Register Symbols
 
-_valid for: PowerPC, M-Core, XGate, 4004/4040, MCS-48/(2)51, 80C16x, AVR, XS1, Z8, KCPSM, Mico8, MSP430(X), ST9, M16, M16C, H8/300, H8/500, SH7x00, H16, i960, XA, 29K, TLCS-9000, KENBAK_
+_valid for: PowerPC, M-Core, XGate, 4004/4040, MCS-48/(2)51, 8086, 80C16x, AVR, XS1, Z8, KCPSM, Mico8, MSP430(X), ST9, M16, M16C, H8/300, H8/500, SH7x00, H16, i960, XA, 29K, TLCS-9000, KENBAK, SC/MP_
 
 Sometimes it is desirable not only to assign symbolic names to memory addresses or constants, but also to a register, to emphasize its function in a certain program section. This is no problem for processors that treat registers simply as another address space, as this allows to use numeric expressions and one can use simple `EQU`s to define such symbols. (e.g. for the MCS-96 or TMS70000). However, for most processors, register identifiers are fixed literals which are separately treated by AS for speed reasons. Therefore, registers symbols (sometime also called 'register aliases') are also a separate type of symbols in the symbol table. Just like other symbols, they may be defined or re-defined with `EQU` or `SET`, and there is a specialized `REG` instruction which accepts only symbols and expressions of this type.
 
@@ -966,3 +993,81 @@ definitions into a single include file, because a program that wants to use such
 <!-- markdownlint-enable MD030 -->
 <!-- markdownlint-enable MD025 -->
 <!-- markdownlint-enable MD001 -->
+
+
+`CODEPAGE_VAL(character[, name])` returns the translated byte for a character code from 0 through 255. Omitting `name` uses the current codepage; a string name selects another codepage without changing the current one.
+
+
+Register symbols support `=`, `==`, `<>`, `!=`, `<`, `>`, `<=` and `>=`. Aliases for the same physical register compare equal (for example, 68000 `SP` and `A7`). Registers from different register files or architectures have no ordering: `<`, `>`, `<=` and `>=` return false, while equality and inequality remain meaningful. `!=` is also an alias for `<>` with integers, floats and strings.
+
+The optional `INTSYNTAX +a'asc'` format accepts `A'ABCD'` as a multi character constant equivalent to `'ABCD'`, using the current character translation table.
+
+The `-bigendian` and `-packing` command line switches override the initial `BIGENDIAN` and `PACKING` values on targets that support them. Negating a switch selects the opposite default.
+
+Multi character constants use big endian order by default (`'ABCD'` = 0x41424344). PDP-11 and WD16 use little endian order to match MACRO-11 (`'AB'` = 0x4241).
+
+### Help and message levels
+
+Run `asl -help` for command-line help, `asl -version` for version information, and `asl -cpu list` or `asl -cpu ?` for the target list. With no input filenames, ASL exits instead of asking for them interactively. `-v` enables verbose output; normal operation does not print the version banner. `-screenheight` enables paging, which is disabled by default.
+
+`-q`/`-quiet` suppresses normal progress; repeating it also suppresses source `MESSAGE` output. Error messages remain visible.
+
+CMake builds embed message catalogs by default, so installed executables do not require companion `.msg` files. Configure with `-DASL_EMBED_MESSAGES=OFF` to use external catalogs and their existing language/path lookup behavior.
+
+A leading zero in `-listradix` (for example, `-listradix 08`) prints the program counter with leading zeros in the listing. The radix remains octal in this example; the supported radix range is 2 through 36.
+
+
+### Underscores in macro parameters
+
+`-underscore-macroargs` permits underscores in macro parameter names. By default, underscores delimit parameter references: a parameter `led` is expanded in both `led` and `led_shadow`. With this option, only the standalone `led` is expanded. Shipped include files may rely on the default behavior. Explicit backslash-delimited parameter references remain available in this fork.
+
+`-plainbase` enables the 6809 indexed-address shorthand described under [[PLAINBASE|Pseudo-instructions#plainbase]].
+
+
+The listing learns maximum include depth in the first pass and retains it across later passes, reserving a consistent-width depth field. The selected target address space determines address-field width.
+
+
+`-wrelative` enables warnings when a Z80 absolute jump can use a relative form; `-wno-relative` disables them. `-wimplicit-sign-extension` and `-wno-implicit-sign-extension` control implicit 68000 `MOVEQ` sign-extension warnings.
+
+
+### Listing line prefixes
+
+`-listline-prefix` sets the format before each source line. `%i` inserts include depth, `%n` the source line number (default width 5), and `%a` the current address (target-specific width). A width may be placed before the letter, such as `%8a`; a leading zero requests zero padding. Include depth zero may leave a blank field or omit it when no includes are used. The default is `%i%n/%a`; `%1i%5n/%8a` recreates the format from before build249. `%i` and `%n` may each appear at most three times. Generated code uses the selected listing radix too.
+
+`DEFINED(expression)` returns true when all symbols in the expression have been defined before this point. It also accepts a single symbol name.
+
+Binary operand evaluation order is unspecified, except for logical AND and OR: they evaluate the left operand first and skip the right operand when the result is already determined.
+
+- `-radix <2...36>` selects the initial base for unmarked integer constants; `RADIX` can override it within the source.
+- `-intsyntax <formats>` adjusts the accepted integer syntaxes from the start of assembly, using the same arguments as `INTSYNTAX`.
+
+### File size queries
+
+`FSIZE("filename")` returns a file's size in bytes. It searches the current
+working directory and the directory containing the source being assembled.
+The include search path is not used.
+
+### Symbol use queries
+
+`SYMUSED(symbol)` reports whether a symbol has been referenced up to this point.
+`IFUSED` and `IFNUSED` query the same information. Forward references count when
+both reference and definition are global, when they are in the same macro
+expansion, or when a reference in a section and a definition in that section,
+a parent section, or global scope are both outside macro expansions.
+
+For uses outside these cases, a `FORWARD` declaration creates a placeholder
+that can store the usage flag before the symbol's value is defined.
+
+### Chained forward references
+
+`-maxsympass n` sets the last pass in which unresolved forward references are
+allowed; the default is 1. A larger value may be needed for chained references.
+`-maxinclevel n` sets the include nesting limit, whose default is 200.
+
+The CMake option `AS_USE_INT128` enables 128-bit expressions when the compiler supports them. It defaults to `OFF` to preserve existing 64-bit expression semantics, including comparisons between signed phase addresses and unsigned hexadecimal constants. Sources can query `INTWIDTH` to adapt to either mode. Listing addresses retain their 64-bit representation.
+
+`-listing ON|OFF|NOSKIPPED|PURECODE` sets the initial listing mode using the same values as the `LISTING` statement. NOSKIPPED omits excluded source; PURECODE also omits conditional control lines.
+
+`-extracomments` enables the optional Motorola asterisk and end-of-line comment syntax from the start of assembly.
+
+`-fred` retains the bit length of binary, octal, and hexadecimal integer constants, inferred from their written digits and capped at `INTWIDTH`. In this mode, the one’s-complement operator applies to that reduced width. Without it, expressions retain the full internal integer width reported by `INTWIDTH`; `FLOATMAX` reports the largest host floating-point value.

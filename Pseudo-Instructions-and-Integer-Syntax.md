@@ -26,7 +26,7 @@ _Default Integer Syntax: Motorola_
 
 _Default Integer Syntax: Motorola_
 
-> `DC` `DS` `XSFR` `YSFR`
+> `DC` `DS` `PACKING` `XSFR` `YSFR`
 
 #### PowerPC
 
@@ -50,7 +50,7 @@ _Default Integer Syntax: Motorola_
 
 _Default Integer Syntax: Motorola_
 
-> `ADR` `BYT` `BYTE` `DB` `DC[.<size>]` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING` `RMB`
+> `ADR` `BYT` `BYTE` `DB` `DC[.<size>]` `DFS` `DS[.<size>]` `DW` `FCB` `FCC` `FDB` `PADDING` `PRWINS` (68HC11K4) `RMB`
 
 #### Motorola/Freescale 6805/68HC(S)08
 
@@ -236,7 +236,7 @@ _Default Integer Syntax: Intel_
 
 _Default Integer Syntax: Intel_
 
-> `DB` `DD` `DEFB` `DEFW` `DN` `DQ` `DS` `DT` `DW` `EXTMODE` `LWORDMODE`
+> `DB` `DD` `DEFB` `DEFW` `DN` `DQ` `DS` `DT` `DW` `EXTMODE` `LWORDMODE` `PRWINS` (Z180) `REG`
 
 #### Zilog Z8
 
@@ -366,7 +366,7 @@ _Default Integer Syntax: Intel_
 
 _Default Integer Syntax: Intel_
 
-> `ASSUME` `BSS` `DATA` `EXTENDED` `SINGLE` `WORD`
+> `ASSUME` `BSS` `DATA` `EXTENDED` `PACKING` `SINGLE` `WORD`
 
 #### Texas Instruments TM32C020x/TM32C05x/TM32C054x
 
@@ -378,7 +378,7 @@ _Default Integer Syntax: Intel_
 
 _Default Integer Syntax: Intel_
 
-> `BSS` `DATA` `DOUBLE` `SINGLE` `WORD`
+> `BSS` `DATA` `DOUBLE` `PACKING` `SINGLE` `WORD`
 
 #### Texas Instruments TMS99xx
 
@@ -456,11 +456,17 @@ _Default Integer Syntax: Intel_
 
 > `DB` `DD` `DN` `DQ` `DS` `DT` `DW` `PORT`
 
-#### NEC μPD78(C)1x
+#### NEC μPD7800...μPD7806, μPD78(C)1x
 
 _Default Integer Syntax: Intel_
 
 > `ASSUME` `DB` `DD` `DN` `DQ` `DS` `DT` `DW`
+
+#### NEC μPD7807...μPD7809
+
+_Default Integer Syntax: Intel_
+
+> `ASSUME` `DB` `DEFBIT` `DD` `DN` `DQ` `DS` `DT` `DW`
 
 #### NEC 75xx
 
@@ -502,13 +508,13 @@ _Default Integer Syntax: Intel_
 
 _Default Integer Syntax: Intel_
 
-> `DATA` `RES`
+> `DATA` `PACKING` `RES`
 
 #### NEC μPD77230
 
 _Default Integer Syntax: Intel_
 
-> `DS` `DW`
+> `DS` `DW` `PACKING`
 
 #### Symbios Logic SYM53C8xx
 
@@ -544,7 +550,7 @@ _Default Integer Syntax: Intel_
 
 _Default Integer Syntax: IBM_
 
-> `DC` `DS`
+> `DC` `DS` `PACKING`
 
 #### Padauk PMC/PMS/PFSxxx
 
@@ -584,9 +590,72 @@ _Default Integer Syntax: Intel_
 
 _Default Integer Syntax: IBM (hex), C (oct)_
 
-> `BYTE` `RES` `TEXT` `WORD` `ZERO`
+> `BYTE` `PACKING` `RES` `TEXT` `WORD` `ZERO`
 
 <!-- markdownlint-enable MD036 -->
 <!-- markdownlint-enable MD030 -->
 <!-- markdownlint-enable MD025 -->
 <!-- markdownlint-enable MD001 -->
+
+
+#### HP Nanoprocessor
+
+_Default Integer Syntax: C_
+
+No processor-specific data pseudo instructions.
+
+
+#### IM61x0
+
+_Default Integer Syntax: C_
+
+`DC`, `DECIMAL`, `DS`, `LTORG`, `OCTAL`, `ZERO`.
+
+
+#### NEC V60
+
+_Default Integer Syntax: Intel_
+
+`DB`, `DD`, `DQ`, `DS`, `DT`, `DW`, `REG`.
+
+
+#### PDP-11
+
+_Default Integer Syntax: C_
+
+`BYTE`, `CIS`, `DB`, `DD`, `DQ`, `DS`, `DT`, `DW`, `EIS`, `FIS`, `FLT2`, `FLT4`, `FP11`, `REG`, `WORD`.
+
+
+#### IBM PALM
+
+_Default Integer Syntax: IBM_
+
+`DB`, `DD`, `DN`, `DQ`, `DS`, `DT`, `DW`, `PORT`, `REG`.
+
+
+#### CP-3F
+
+_Default Integer Syntax: Intel_
+
+`DB`, `DN`, `DS`, `REG`.
+
+PPS-4 uses Intel integer syntax and `$` for the current address, with 12 bit code and data address spaces.
+
+
+#### Sharp SC61860
+
+Default integer syntax: Motorola. Directives: `ADR`, `BYT`, `DB`, `DC`, `DFS`, `DS`, `DW`, `FCB`, `FCC`, `FDB`, `RMB`.
+
+#### Sharp SC62015
+
+Default integer syntax: Intel. Directives: `DN`, `DB`, `DD`, `DQ`, `DS`, `DT`, `DW`.
+
+
+#### DEC VAX
+
+Directives: `ACCMODE`, `ASCIC`, `ASCII`, `ASCIZ`, `BLKB`, `BLKD`, `BLKF`, `BLKG`, `BLKH`, `BLKL`, `BLKO`, `BLKQ`, `BLKW`, `BYTE`, `D_FLOATING`, `DOUBLE`, `F_FLOATING`, `FLOAT`, `G_FLOATING`, `H_FLOATING`, `LONG`, `OCTA`, `QUAD`, `WORD`.
+
+WD16 also supports `ASCII` and `ASCIZ`.
+
+
+Intel 8086-family targets support `REG` register aliases.

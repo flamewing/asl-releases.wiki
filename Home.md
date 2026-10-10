@@ -5,7 +5,7 @@
 
 Welcome to the Flamewing's Enhanced AS wiki!
 
-Most of this is based on the original documentation from AS, v1.42 Beta `[Bld 212`].
+Most of this is based on the original documentation from AS, v1.42 Beta `[Bld 313]`.
 
 # Macro Assembler AS V1.42
 
@@ -13,7 +13,7 @@ Alfred Arnold, Stefan Hilse, Stephan Kanthak, Oliver Sellke, Vittorio De Tomasi,
 
 # User's Manual
 
-Edition November 2024 Note: This is a modified version by flamewing.
+Edition September 2026 Note: This is a modified version by flamewing.
 
 _IBM, PPC403Gx, OS/2, and PowerPC_ are registered trademarks of IBM Corporation.
 _Intel, MCS-48, MCS-51, MCS-251, MCS-96, MCS-196 and MCS-296_ are registered trademarks of Intel Corp.
@@ -27,7 +27,7 @@ All other trademarks not explicitly mentioned in this section and used in this m
 
 Intended reading order is as follows:
 
-1. [[Introduction]]
+1. [[Introduction|Introduction]]
 2. [[Assembler Usage|Assembler-Usage]]
 3. [[Pseudo instructions|Pseudo-instructions]]
 4. [[Processor specific Hints|Processor-specific-Hints]]
@@ -37,7 +37,8 @@ Intended reading order is as follows:
 8. [[Pseudo Instructions and Integer Syntax|Pseudo-Instructions-and-Integer-Syntax]]
 9. [[Predefined Symbols|Predefined-Symbols]]
 10. [[Shipped Include Files|Shipped-Include-Files]]
-11. [[Bibliography]]
+11. [[Programming Examples|Programming-Examples]]
+12. [[Bibliography|Bibliography]]
 
 For historical reasons, the following are preserved:
 

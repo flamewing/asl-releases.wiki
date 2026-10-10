@@ -41,6 +41,7 @@ Now, after this inevitable introduction we can turn to the actual documentation:
 In contrast to ordinary assemblers, AS offers the possibility to generate code for totally different processors. At the moment, the following processor families have been implemented:
 
 - Motorola 68000...68040, 683xx, and Coldfire including coprocessor and MMU
+- IBM PALM
 - Motorola ColdFire
 - Motorola DSP5600x, DSP56300
 - Motorola M-Core
@@ -54,7 +55,7 @@ In contrast to ordinary assemblers, AS offers the possibility to generate code f
 - Freescale 68RS08
 - Hitachi H8/300(H)
 - Hitachi H8/500
-- Hitachi SH7000/7600/7700
+- Hitachi/Renesas SuperH (SH1 through SH4A, SH2A, FPU and DSP variants)
 - Hitachi HMCS400
 - Hitachi H16
 - Rockwell 6502, 65(S)C02, Commodore 65CE02, WDC W65C02S, Rockwell 65C19, and Hudson HuC6280
@@ -63,7 +64,9 @@ In contrast to ordinary assemblers, AS offers the possibility to generate code f
 - Mitsubishi MELPS-7700
 - Mitsubishi MELPS-4500
 - Mitsubishi M16
+- DEC PDP-11
 - Mitsubishi M16C
+- AEG/Olympia CP-3F, SGS M380 and GI LP8000
 - Intel 4004/4040
 - Intel MCS-48/41, including Siemens SAB80C382, and the OKI variants
 - Intel MCS-51/251, Dallas DS80C390
@@ -76,7 +79,8 @@ In contrast to ordinary assemblers, AS offers the possibility to generate code f
 - Atmel (Mega-)AVR
 - AMD 29K
 - Siemens 80C166/167
-- Zilog Z80, Z180, Z380
+- Zilog Z80 (including undocumented instructions), Z180, Z280, Z380, eZ80
+- Sharp LR35902 (Game Boy Z80)[^GBZ80]
 - Zilog Z8, Super8, Z8 Encore
 - Zilog Z8000
 - Xilinx KCPSM/KCPSM3 ('PicoBlaze')
@@ -115,11 +119,13 @@ In contrast to ordinary assemblers, AS offers the possibility to generate code f
 - Fairchild ACE
 - Fairchild F8
 - NEC μPD78(C)0x/μPD 78(C)1x
+- NEC μCOM-43/44/45
 - NEC μPD75xx
 - NEC μPD 75xxx (alias 75K0)
 - NEC 78K0
 - NEC 78K2
 - NEC 78K3
+- NEC V60
 - NEC 78K4
 - NEC μPD7720/7725
 - NEC μPD77230
@@ -130,11 +136,13 @@ In contrast to ordinary assemblers, AS offers the possibility to generate code f
 - Panafacom MN1610/MN1613
 - Padauk PMS/PMC/PFSxxx
 - Symbios Logic SYM53C8xx (yes, they are programmable!)
+- Intersil IM6100/6120
 - Intersil CDP1802/1804/1805(A)
 - XMOS XS1
 - MIL STD 1750
 - KENBAK-1
 - GI CP-1600
+- HP Nanoprocessor
 
 under work / planned / in consideration :
 
@@ -150,7 +158,7 @@ The switch to a different code generator is allowed even within one file, and as
 
 The reason for this flexibility is that AS has a history, which may also be recognized by looking at the version number. AS was created as an extension of a macro assembler for the 68000 family. On special request, I extended the original assembler so that it was able to translate 8051 mnemonics. On this way (decline ?!) from the 68000 to 8051, some other processors were created as by-products. All others were added over time due to user requests. So At least for the processor-independent core of AS, one may assume that it is well-tested and free of obvious bugs. However, I often do not have the chance to test a new code generator in practice (due to lack of appropriate hardware), so surprises are not impossible when working with new features. You see, the things stated in the [License Agreement](#license-agreement) section have a reason...
 
-This flexibility implies a somewhat exotic code format, therefore I added some tools to work with it. Their description can be found in [[Utility Programs]].
+This flexibility implies a somewhat exotic code format, therefore I added some tools to work with it. Their description can be found in [[Utility Programs|Utility-Programs]].
 
 AS is a macro assembler, which means that the programmer has the possibility to define new "commands" by means of macros. Additionally it masters conditional assembling. Labels inside macros are automatically processed as being local.
 
@@ -170,3 +178,27 @@ In theory, any platform with a reasonably modern C compiler (must support C11) s
 
 <!-- markdownlint-enable MD030 -->
 <!-- markdownlint-enable MD025 -->
+
+- Rockwell PPS-4
+
+- National Semiconductor IMP-16 and IPC-16 (PACE), INS8900
+
+- Konami 052001
+
+- Western Digital WD16
+- AT&T WE32100 and WE32200
+- Texas Instruments TMS34010 and TMS34020
+
+- Renesas RX
+
+
+Sharp SC61860 and SC62015 processors are also supported.
+
+
+DEC VAX targets are supported, including MicroVAX and the VAX-11, VAX-8xxx families.
+
+The eZ80 targets are `eZ80190`, `eZ80L92`, `eZ80F91`, `eZ80F92` and `eZ80F93`. They provide 24-bit registers and a 16 Mbyte address space. Some variants have an 8-bit I register, and eZ80190 omits several string I/O instructions.
+
+National Semiconductor CR16A, CR16B and CR16C are also supported.
+
+Tiny BASIC IL support was contributed by Jeff Epler.

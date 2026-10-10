@@ -72,7 +72,7 @@ A record with a header byte of $81 is a record that may contain code or data fro
 | `$4b`  | TMS320C54x               | `$4c`  | 80C166/167         |
 | `$4d`  | OLMS-50                  | `$4e`  | OLMS-40            |
 | `$4f`  | MIL STD 1750             | `$50`  | HMCS-400           |
-| `$51`  | Z80/180/380              | `$52`  | TLCS-900           |
+| `$51`  | Z80/180/380/eZ80              | `$52`  | TLCS-900           |
 | `$53`  | TLCS-90                  | `$54`  | TLCS-870           |
 | `$55`  | TLCS-47                  | `$56`  | TLCS-9000          |
 | `$57`  | TLCS-870/C               | `$58`  | NEC 78K3           |
@@ -100,8 +100,6 @@ A record with a header byte of $81 is a record that may contain code or data fro
 <!-- markdownlint-enable MD056 -->
 
 The `Segment` field signifies the address space the following code belongs to. The assignment is defined in the following table.
-
-<a name="TabSegments"></a>
 
 ##### **Table:** Codings of the `Segment` Field
 
@@ -194,3 +192,18 @@ It is possible that the file contains empty lines or comments (semi colon at lin
 <!-- markdownlint-enable MD030 -->
 <!-- markdownlint-enable MD025 -->
 <!-- markdownlint-disable MD001 -->
+
+
+Processor identifiers `$1f` and `$20` identify SC61860 and SC62015 respectively.
+
+The μCOM-43/44/45 family uses header ID `$28`.
+
+WE32xxx object records use processor header ID `$2c`.
+
+TMS340xx object records use processor ID `$2d`. Address granularity below one byte is encoded as `$f9` through `$ff`: `$ff` means one bit, `$fc` one nibble. Bit-oriented MCS-51 output packs eight bits per byte.
+
+CR16A/B uses processor header ID `$2e`.
+
+CR16C uses processor header ID `$2f`.
+
+TBIL uses processor header ID `$30`.

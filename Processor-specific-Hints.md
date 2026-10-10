@@ -90,7 +90,7 @@ The H8/500's `MOV` instruction features an interesting and uncommon optimization
 
 it is possible to encode the source just as a single $ff and to save one byte in code size. The processor automatically performs a sign extension, which turns $ff into the desired value $ffff. AS is aware of this optimization and will use it, unless it was explicitly forbidden via a `:16` suffix at the immediate operand.
 
-Unfortunately, the original Hitachi assembler seems to implement this optimization in another way: it assumes a zero instead of a sign extension. This means that values from 0 to 255 ($0000 to $00ff) and not from -128 to +127 ($ff80 to $007f) are encoded as one byte. I do not know whether the Hitachi assembler or the H8/500 Programmers Manual is right, and I have no way to verify this. Anyway, if one wants the "Hitachi Assembler Behaviour" for existing source code, one may enable the compatibility mode, either by the statement
+The original Hitachi assembler assumes zero extension, shortening values from 0 to 255 rather than -128 to +127. Tests on physical hardware confirm the manual’s sign-extension behavior, which AS uses by default. For existing code that relies on the original assembler, enable compatibility mode with the following statement
 
 ```asm
       compmode on
@@ -100,7 +100,7 @@ or by the respective command line switch.
 
 Aside from this, the same remarks regarding hexadecimal number syntax apply as for H8/500.
 
-## SH7000/7600/7700
+## SH
 
 Unfortunately, Hitachi once again used their own format for hexadecimal numbers, and once again I was not able to reproduce this with AS...please use Motorola syntax!
 
@@ -235,7 +235,7 @@ Additionally, the following optimizations are performed:
 
 ## OLMS-40
 
-Similar to the HMCS400, addressing modes are largely encoded (or rather encrypted...) into into the mnemonics, and also here I decided to provide an alternate notation that is more modern and better to read. A complete list of all meta instructions and their operands can be found in the tables [TabOLMS40Meta](#table-meta-instructions-olms-40) and [Operand Types for OLMS-40 Meta Instructions](#table-operand-types-for-olms-40-meta-instructions), their practical use can be seen in the file `t_olms4.asm`.
+Similar to the HMCS400, addressing modes are largely encoded (or rather encrypted...) into into the mnemonics, and also here I decided to provide an alternate notation that is more modern and better to read. A complete list of all meta instructions and their operands can be found in the tables [Meta Instructions OLMS-40](#table-meta-instructions-olms-40) and [Operand Types for OLMS-40 Meta Instructions](#table-operand-types-for-olms-40-meta-instructions), their practical use can be seen in the file `t_olms4.asm`.
 
 ##### **Table:** Meta Instructions OLMS-40
 
@@ -327,7 +327,7 @@ The following symbols are used:
 
 | Instruction      | `ANC`                   |
 | :--------------- | :---------------------- |
-| Function         | `A ← (A) & (M), C ← A7` |
+| Function         | `A ← (A) & (M), C ← A7` |
 | Addressing Modes | immediate               |
 
 | Instruction      | `RLA`                                                                   |
@@ -347,7 +347,7 @@ The following symbols are used:
 
 | Instruction      | `RRA`                                                                   |
 | :--------------- | :---------------------------------------------------------------------- |
-| Function         | `M ← ((M) >>> 1)  +  (A) + (C)`                                         |
+| Function         | `M ← ((M) >>> 1)  +  (A) + (C)`                                         |
 | Addressing Modes | absolute long/short, X-indexed long/short, Y-indexed long, X/Y-indirect |
 
 | Instruction      | `ARR`                   |
@@ -372,7 +372,7 @@ The following symbols are used:
 
 | Instruction      | `SHS`                                         |
 | :--------------- | :-------------------------------------------- |
-| Function         | `X ← (A) & (X),  S ← (X),  M ← (X) & (PCH+1)` |
+| Function         | `X ← (A) & (X),  S ← (X),  M ← (X) & (PCH+1)` |
 | Addressing Modes | Y-indexed long                                |
 
 | Instruction      | `SHY`               |
@@ -387,7 +387,7 @@ The following symbols are used:
 
 | Instruction      | `LAX`                                                   |
 | :--------------- | :------------------------------------------------------ |
-| Function         | `A,  X ← (M)`                                           |
+| Function         | `A,  X ← (M)`                                           |
 | Addressing Modes | absolute long/short, Y-indexed long/short, X/Y-indirect |
 
 | Instruction      | `LXA`                                      |
@@ -397,22 +397,22 @@ The following symbols are used:
 
 | Instruction      | `LAE`                     |
 | :--------------- | :------------------------ |
-| Function         | `X,  S,  A ← ((S) & (M))` |
+| Function         | `X,  S,  A ← ((S) & (M))` |
 | Addressing Modes | Y-indexed long            |
 
 | Instruction      | `DCP`                                                                   |
 | :--------------- | :---------------------------------------------------------------------- |
-| Function         | `M ← (M) − 1, Flags ← ((A) − (M))`                                      |
+| Function         | `M ← (M) − 1, Flags ← ((A) − (M))`                                      |
 | Addressing Modes | absolute long/short, X-indexed long/short, Y-indexed long, X/Y-indirect |
 
 | Instruction      | `SBX`                   |
 | :--------------- | :---------------------- |
-| Function         | `X ← ((X) & (A)) − (M)` |
+| Function         | `X ← ((X) & (A)) − (M)` |
 | Addressing Modes | immediate               |
 
 | Instruction      | `ISB`                                                                   |
 | :--------------- | :---------------------------------------------------------------------- |
-| Function         | `M ← (M) + 1,  A ← (A) − (M) − (C)`                                     |
+| Function         | `M ← (M) + 1,  A ← (A) − (M) − (C)`                                     |
 | Addressing Modes | absolute long/short, X-indexed long/short, Y-indexed long, X/Y-indirect |
 
 ## MELPS-740
@@ -420,8 +420,6 @@ The following symbols are used:
 Microcontrollers of this family have a quite nice, however well-hidden feature: If one sets bit 5 of the status register with the `SET` instruction, the accumulator will be replaced with the memory cell addressed by the X register for all load/store and arithmetic instructions. An attempt to integrate this feature cleanly into the assembly syntax has not been made so far, so the only way to use it is currently the "hard" way (`SET`...instructions with accumulator addressing...`CLT`).
 
 Not all MELPS-740 processors implement all instructions. This is a place where the programmer has to watch out for himself that no instructions are used that are unavailable for the targeted processor; AS does not differentiate among the individual processors of this family. For a description of the details regarding special page addressing, see the discussion of the `ASSUME` instruction.
-
-<a name="MELPS7700Spec"></a>
 
 ## MELPS-7700/65816
 
@@ -849,16 +847,18 @@ ADD/ADC/SUB/SBC/AND/XOR/OR/CP A,Rx
 
 `Rx` and `Ry` are synonyms for `IXL`, `IXU`, `IYL` or `IYU`. Keep however in mind that in the case of `LD Rx,Ry`, both registers must be part of the same index register.
 
-The coding of shift instructions leaves an undefined bit combination which is now accessible as the `SLIA` or `SLS` instruction. `SLIA/SLS` works like `SLA` with the difference of entering a 1 into bit position 0. Like all other shift instructions, `SLIA` also allows another undocumented variant:
+The coding of shift instructions leaves an undefined bit combination accessible as `SL1`, `SLI`, `SLIA`, or `SLS`. This fork also retains `SLL` as an alias. These work like `SLA`, but shift a 1 into bit position 0. The undocumented indexed variant accepts the destination first or last:
 
 ```asm
         SLIA    R,(XY+d)
+        SLIA    (XY+d),R
 ```
 
 In this case, `R` is an arbitrary 8-bit register (excluding index register halves...), and `(XY+d)` is a normal indexed address. This operation has the additional effect of copying the result into the register. This also works for the `RES` and `SET` instructions:
 
 ```asm
         SET/RES R,n,(XY+d)
+        SET/RES n,(XY+d),R
 ```
 
 Furthermore, two hidden I/O instructions exist:
@@ -872,25 +872,41 @@ Their operation should be clear.
 
 **CAUTION!** No one can guarantee that all mask revisions of the Z80 execute these instructions, and the Z80's successors will react with traps if they find one of these instructions. Use them on your own risk...
 
+## GBZ80 / LR35902
+
+Select `GBZ80` or `LR35902` for the Sharp CPU used in the original Game Boy. The following Sharp mnemonics and common alternate forms are supported:
+
+| Sharp syntax | Alternate syntax | Operation |
+| --- | --- | --- |
+| `LD A,(HLD)` | `LD A,(HL-)`, `LDD A,(HL)` | Load A, then decrement HL |
+| `LD A,(HLI)` | `LD A,(HL+)`, `LDI A,(HL)` | Load A, then increment HL |
+| `LD (HLD),A` | `LD (HL-),A`, `LDD (HL),A` | Store A, then decrement HL |
+| `LD (HLI),A` | `LD (HL+),A`, `LDI (HL),A` | Store A, then increment HL |
+| `LD A,(C)` | `LD A,(FF00+C)`, `LDH A,(C)` | Load A from address `$ff00+C` |
+| `LD (C),A` | `LD (FF00+C),A`, `LDH (C),A` | Store A at address `$ff00+C` |
+| `LD (FF00+n),A` | `LDH (n),A` | Store A in the high memory page |
+| `LD A,(FF00+n)` | `LDH A,(n)` | Load A from the high memory page |
+| `LDHL SP,d` | `LD HL,SP+d` | Set HL to SP plus a signed displacement |
+| `LDX A,(nn)` | `LD A,(nn)` | Load A; `LDX` forces 16-bit addressing |
+| `LDX (nn),A` | `LD (nn),A` | Store A; `LDX` forces 16-bit addressing |
+
+`EXA` is an alias for `EX AF,AF'`, and `EXD` for `EX DE,HL` on processors that support those instructions. They are unavailable on the Game Boy.
+
 ## Z380
 
 As this processor was designed as a grandchild of the still most popular 8-bit microprocessor, it was a sine-qua-non design target to execute existing Z80 programs without modification (of course, they execute a bit faster, roughly by a factor of 10...). Therefore, all extended features can be enabled after a reset by setting two bits which are named XM (eXtended Mode, i.e. a 32-bit instead of a 16-bit address space) respectively LW (long word mode, i.e. 32-bit instead of 16-bit operands). One has to inform AS about their current setting with the instructions `EXTMODE` resp. `LWORDMODE`, to enable AS to check addresses and constants against the correct upper limits. The toggle between 32- and 16-bit instruction of course only influences instructions that are available in a 32-bit variant. Unfortunately, the Z380 currently offers such variants only for load and store instructions; arithmetic can only be done in 16 bits. Zilog really should do something about this, otherwise the most positive description for the Z380 would be "16-bit processor with 32-bit extensions"...
 
-The whole thing becomes complicated by the ability to override the operand size set by LW with the instruction prefixes `DDIR W` resp. `DDIR LW`. AS will note the occurrence of such instructions and will toggle setting for the instruction following directly. By the way, one should never explicitly use other `DDIR` variants than `W` resp. `LW`, as AS will introduce them automatically when an operand is discovered that is too long. Explicit usage might puzzle AS. The automatism is so powerful that in a case like this:
+`DDIR W/LW` overrides operand word size for the next instruction. `DDIR IN/IB/IW`
+can explicitly select the length of immediate and absolute operands. AS remembers
+these prefixes when assembling the following instruction.
 
-```asm
-        DDIR    LW
-        LD      BC,12345678h
-```
+If no operand length is specified, AS chooses it automatically. For example,
+`LD BC,12345678h` receives an `IW` prefix. A preceding `DDIR LW` is expanded
+into `DDIR LW,IW`; its earlier output is withdrawn, marked `R` in the listing.
 
-the necessary `IW` prefix will automatically be merged into the previous instruction, resulting in
-
-```asm
-        DDIR    LW,IW
-        LD      BC,12345668h
-```
-
-The machine code that was first created for `DDIR LW` is retracted and replaced, which is signified with an `R` in the listing.
+An explicit length is enforced: `DDIR IB` followed by `LD BC,12345678h` is an
+error because the value needs more than 24 bits. Shorter operands are zero-extended,
+so `DDIR LW,IW` followed by `LD BC,345678h` stores an extra byte.
 
 ## Z8, Super8, and eZ8
 
@@ -910,7 +926,7 @@ op2     equ     041h
         ld      op1,op2         ; equal to ld r0,r1
 ```
 
-Note that though the Super8 does not have an RP register (only RP0 and RP1), RP as argument to `ASSUME` is still allowed - it will set the assumed values of RP0 and RP1 to `value` resp. `value + 8`, as the `SRP` machine instruction does on the Super 8 core.
+Note that though the Super8 does not have an RP register (only RP0 and RP1), RP as argument to `ASSUME` is still allowed - it will set the assumed values of RP0 and RP1 to `value` resp. `value + 8`, as the `SRP` machine instruction does on the Super 8 core.
 
 Opposed to the original Zilog assembler, it is not necessary to explicitly specify 'work register addressing' with a prefixed exclamation mark. AS however also understands this syntax - a prefixed exclamation mark enforces 4-bit addressing, even when the address does not lie within the 16-address block defined by RP (AS will issue a warning in that case). Vice versa, a prefixed `>` character enforces 8-bit addressing even when the address is within the current 16-address block.
 
@@ -1071,6 +1087,14 @@ Toshiba defined an "extended instruction set" for this processor family to facil
 - `LD` in the variant of `HL` with an immediate operand;
 - `ROLC` and `RORC` with a shift amplitude higher than one.
 
+## TLCS-42
+
+Supported models are `4240P`, `4250N`, `4260P`, `4270N`, `42C00Y`,
+`42C40P`, `42C50N`, `42C60P`, and `42C70N`. CMOS models add two
+instructions; the models otherwise differ in I/O ports and program memory.
+The default integer syntax is Intel. `ASSUME`, `PORT`, and the Intel
+`DB`, `DW`, `DD`, `DQ`, `DT`, `DO`, `DN`, and `DS` directives are available.
+
 ## TLCS-9000
 
 This was the first time that I implemented a processor for AS which was not yet available at that point of time. And unfortunately, I received back then information that Toshiba had decided no to market this processor at all. This of course had the result that the TLCS-9000 part of the assembler
@@ -1211,8 +1235,7 @@ Especially the last case is a bit astonishing... unfortunately, some instruction
 The original assembler AST6 delivered by SGS-Thomson partially uses different pseudo instructions than AS. Apart from the fact that AS does not mark pseudo instructions with a leading dot, the following instructions are identical:
 
 ```asm
-      ASCII, ASCIZ, BLOCK, BYTE, END, ENDM, EQU, ERROR, MACRO,
-      ORG, TITLE, WARNING
+ASCII, ASCIZ, BLOCK, BYTE, END, ENDM, EQU, ERROR, MACRO, ORG, TITLE, WARNING
 ```
 
 Table [Equivalent Instructions AST6 ↔ AS](#table-equivalent-instructions-ast6--as) shows the instructions which have AS counterparts with similar function.
@@ -1357,7 +1380,7 @@ First, the instruction set of these controllers is partially defined via the ROM
 
 Furthermore, keep in mind that branches and subroutine calls only contain the lower 6 bits of the target address. The upper 4 resp. 5 bits are fetched from page and chapter registers that have to be set beforehand. AS cannot check whether these registers have been set correctly by the programmer! At least for the cas of staying in the same chapter, there are the assembler pseudo instructions `CALLL` resp. `BL` that combine an `LDP` and `CALL/BR` instruction. Regarding the limited amount of program memory, this is a convenient yet inefficient variant.
 
-## COP8 & SC/MP
+## COP8
 
 National unfortunately also decided to use the syntax well known from IBM mainframes (and much hated by me...) to write non-decimal integer constants. Just like with other processors, this does not work with AS's parser. ASMCOP however fortunately also seems to allow the C syntax, which is why this became the default for the COP series and the SC/MP...
 
@@ -1500,7 +1523,7 @@ Analogous to the 78K0, NEC here also uses dollar signs and exclamation marks to 
 
 An additional remark (which is also true for the 78K0): Those who want to use Motorola syntax via `RELAXED`, might have to put hexadecimal constants in parentheses, since the leading dollar sign might be misunderstood as relative addressing...
 
-## µPD772x
+## μPD772x
 
 Both the 7720 and 7725 are provided by the same code generator and are extremely similar in their instruction set. One should however not believe that they are binary compatible: To get space for the longer address fields and additional instructions, the bit positions of some fields in the instruction word have changed, and the instruction length has changed from 23 to 24 bits. The code format therefore uses different header ids for both CPUs.
 
@@ -1583,3 +1606,441 @@ The target address _\[Dest\]_ that may optionally be added to skip instructions 
 <!-- markdownlint-enable MD030 -->
 <!-- markdownlint-enable MD025 -->
 <!-- markdownlint-disable MD001 -->
+
+
+## HP Nanoprocessor
+
+The HP Nanoprocessor cannot read data from ROM. `LDR` and `STR` use immediate operands rather than accessing ROM data. Consequently, this target has no pseudo instructions for placing data constants or reserving ROM space.
+
+
+## IM61x0
+
+The Intersil IM6100/6120 implements the PDP-8/E instruction set. When adapting PAL-III sources:
+
+- Use AS labels (a trailing colon, or a label in the first column) instead of PAL-III's trailing comma.
+- Use `DC` to emit one or more constants; `LTORG` can place literals automatically.
+- Set the program counter with `ORG address` rather than `*address`.
+
+
+## IBM PALM
+
+`IBM5100`, `IBM5110` and `IBM5120` select the same PALM core. AS supports IBM's original mnemonics and Christian Corti's mnemonics, including `CALL`, `RCALL`, `JMP`, `BRA`, `LWI` and `RET` macro instructions. `AND`/`OR` accept immediate operands, translating to `CLR`/`SET` (with the AND mask inverted). Immediate `MOVE` and `MOVB` assemble like `LWI` and `LBI`.
+
+A conditional skip can skip only one instruction word. AS warns if it precedes a multiword macro instruction. Integer constants use IBM syntax by default, such as `X'FF'`. For Corti's Motorola-style examples, use `INTSYNTAX +$hex,-x'hex'`.
+
+
+IBM 5110/5120 use EBCDIC. After including `EBCDIC.INC`, select it with `CODEPAGE cp037`; the include creates an additional codepage rather than selecting it permanently.
+
+
+## CP-3F
+
+AS supports the original mnemonics and an alternate syntax that makes the operation explicit. The following table maps both forms.
+
+| Original | Alternate | Function |
+| --- | --- | --- |
+| `las imm4` | `ld a,#<imm4` | `A` ← `0:imm4` |
+| `lal imm8` | `ld a,#>imm8` | `A` ← `imm8` |
+| `lss imm3` | `ld s,#imm3` | `S` ← `imm3` |
+| `lts imm3` | `ld t,#imm3` | `T` ← `imm3` |
+| `anl imm8` | `and [a,]#imm8` | `A` ← `A` AND `imm8` |
+| `eol imm8` | `xor [a,]#imm8` | `A` ← `A` XOR `imm8` |
+| `orl imm8` | `or [a,]#imm8` | `A` ← `A` OR `imm8` |
+| `adl imm8` | `add [a,]#imm8` | `A` ← `A` + `imm8` |
+| `cml imm8` | `cp [a,]#imm8` | `Flags` ← `A` - `imm8` |
+| `lav` | `ld a,v` | `A` ← `V` |
+| `law` | `ld a,w` | `A` ← `W` |
+| `lax` | `ld a,x` | `A` ← `X` |
+| `lay` | `ld a,y` | `A` ← `Y` |
+| `sav` | `ld v,a` | `V` ← `A` |
+| `saw` | `ld w,a` | `W` ← `A` |
+| `sax` | `ld x,a` | `X` ← `A` |
+| `say` | `ld y,a` | `Y` ← `A` |
+| `sat` | `ld t,a` | `T` ← `A` |
+| `sst` | `ld st,a` | `S\|T` ← `A` |
+| `als` | `sla [a]` | `A(7..1)` ← `A(6..0)`, |
+| & `sla [a],1` | `A(0)` ← `0` |
+| `ars` | `srl [a]` | `A(6..0)` ← `A(7..1)`, |
+| & `srl [a],1` | `A(7)` ← `0` |
+| `alf` | `sla [a],4` | `A(7..4)` ← `A(3..0)`, |
+| | `A(3..0)` ← `0` |
+| `arf` | `srl [a],4` | `A(3..0)` ← `A(7..4)`, |
+| | `A(7..4)` ← `0` |
+| `lar n` | `ld a,n` | `A` ← `R(n), n=0..11` |
+| `lar 12` | `ld a,(st)` | `A` ← `R(S,T)` |
+| `lar 13` | `ld a,(st)-` | `A` ← `R(S,T)`, |
+| | `S` ← `S-1` |
+| `lar 14` | `ld a,(st)+` | `A` ← `R(S,T)`, |
+| | `S` ← `S+1` |
+| `sar n` | `ld n,a` | `R(n)` ← `A, n=0..11` |
+| `sar 12` | `ld (st),a` | `R(S,T)` ← `A` |
+| `sar 13` | `ld (st)-,a` | `R(S,T)` ← `A`, |
+| | `S` ← `S-1` |
+| `sar 14` | `ld (st)+,a` | `R(S,T)` ← `A`, |
+| | `S` ← `S+1` |
+| `adr n` | `add a,n` | `A` ← `A` + `R(n), n=0..11` |
+| `adr 12` | `add a,(st)` | `A` ← `A` + `R(S,T)` |
+| `adr 13` | `add a,(st)-` | `A` ← `A` + `R(S,T)`, |
+| | `S` ← `S-1` |
+| `adr 14` | `add a,(st)+` | `A` ← `A` + `R(S,T)`, |
+| | `S` ← `S+1` |
+| `anr n` | `and a,n` | `A` ← `A` AND `R(n), n=0..11` |
+| `anr 12` | `and a,(st)` | `A` ← `A` AND `R(S,T)` |
+| `anr 13` | `and a,(st)-` | `A` ← `A` AND `R(S,T)`, |
+| | `S` ← `S-1` |
+| `anr 14` | `and a,(st)+` | `A` ← `A` AND `R(S,T)`, |
+| | `S` ← `S+1` |
+| `eor n` | `xor a,n` | `A` ← `A` XOR `R(n), n=0..11` |
+| `eor 12` | `xor a,(st)` | `A` ← `A` XOR `R(S,T)` |
+| `eor 13` | `xor a,(st)-` | `A` ← `A` XOR `R(S,T)`, |
+| | `S` ← `S-1` |
+| `eor 14` | `xor a,(st)+` | `A` ← `A` XOR `R(S,T)`, |
+| | `S` ← `S+1` |
+| `dec n` | `dec a,n` | `R(n)` ← `R(n) - 1, n=0..11` |
+| `dec 12` | `dec a,(st)` | `R(S,T)` ← `R(S,T) - 1` |
+| `dec 13` | `dec a,(st)-` | `R(S,T)` ← `R(S,T) - 1`, |
+| | `S` ← `S-1` |
+| `dec 14` | `dec a,(st)+` | `R(S,T)` ← `R(S,T) - 1`, |
+| | `S` ← `S+1` |
+| `six` | `ld (z(x)),a` | `(Z(module X))` ← `A` |
+| `lix` | `ld a,(z(x))` | `A` ← `(Z(module X))` |
+| `liy` | `ld a,(z(y))` | `A` ← `(Z(module Y))` |
+| `sqx` | `ld q(x),a` | `Q(module X)` ← `X\|A` |
+| `sqy` | `ld q(y),a` | `Q(module Y)` ← `Y\|A` |
+| `szx` | `ld z(x),a` | `Z(module X)` ← `X\|A` |
+| `szy` | `ld z(y),a` | `Z(module Y)` ← `Y\|A` |
+
+### IMP-16 and PACE
+
+IMP-16C/200, IMP-16C/300, IMP-16P/200, IMP-16P/300 and IMP-16L are supported. IMP-16L adds status bits and branch conditions and supports the extended instruction set of the /300 variants. IPC-16 and INS8900 share an instruction set; INS8900 is a later NMOS implementation of PACE.
+
+2650 accepts P/N/Z condition aliases and numeric condition codes. PALM accepts `ORB` as an alias for `OR`; `JMP` uses a relative branch when possible and supports increment/decrement addressing.
+
+
+### Konami 052001
+
+The `052001` target is a Konami design similar to the Motorola 6809. It has different binary encodings and supports a subset of the 6809 instructions and addressing modes.
+
+### Western Digital WD16
+
+WD16 uses the same processor hardware as LSI-11 with different microcode. It shares the PDP-11 register set and addressing modes but has a different instruction set and binary encodings.
+
+### Renesas RX
+
+RXV1 (RX110/111/113/130/210/21A/220/610/621/62N/630/631), RXV2 (RX140/230/231/64M/651), and RXV3 (RX660/671/72M/72N) represent successive generations with additional instructions.
+
+`MOVEQ` accepts immediate values 0x80 through 0xff and warns (430) that the processor sign extends them to the full register width. Use a signed value when the sign extension is intentional.
+
+The 8086 family includes 8088/8086, 80188/80186, V20/V30/V40/V50, V33/V53, V25/V35, V55, V55SC and V55PI. Variants on each line share instruction sets; later groups add instructions to their branch of the NEC family.
+
+### NEC 78xx Z80 syntax
+
+`Z80SYNTAX ON` accepts Z80-style forms of many 78xx instructions. The mapping is partial: some original instructions have no alias, and some 8080/Z80 instructions do not exist on these CPUs. `Z80SYNTAX EXCLUSIVE` is therefore unavailable.
+
+CPU groups: 1 = 78C05/78C06; 2 = 7800/7801/7802; 3 = 7807/7808/7809/7810; 4 = 7810/78C1x.
+
+| Z80 syntax | Original | Operation | CPU groups |
+| --- | --- | --- | --- |
+| `LD r1,A` | `MOV r1,A` | r1 ← A | 1,2,3,4 |
+|  |  |  | (r1 ≠ EAx) |
+|  |  |  | 3,4 |
+|  |  |  | (r1=EAx) |
+| `LD A,r1` | `MOV A,r1` | A ← r1 | 1,2,3,4 |
+|  |  |  | (r1 ≠ EAx) |
+|  |  |  | 3,4 |
+|  |  |  | (r1=EAx) |
+| `LD sr,A` | `MOV sr,A` | sr ← A | 1,2,3,4 |
+| `LD A,sr1` | `MOV A,sr1` | A ← sr1 | 1,2,3,4 |
+| `LD r,(word)` | `MOV r,word` | r ← (word) | 1,2,3,4 |
+|  |  |  | (r1 ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r1=V) |
+| `LD (word),r` | `MOV word,r` | (word) ← r | 1,2,3,4 |
+|  |  |  | (r1 ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r1=V) |
+| `LD r,byte` | `MVI r,byte` | r ← byte | 1,2,3,4 |
+|  |  |  | (r1 ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r1=V) |
+| `LD sr2,byte` | `MVI sr2,byte` | sr2 ← byte | 2,3,4 |
+| `LD (wa),byte` | `MVIW wa,byte` | (wa) ← byte | 2,3,4 |
+| `LD (rpa1),byte` | `MVIX rpa1,byte` | (rpa1) ← byte | 2,3,4 |
+| `LD (wa),a` | `STAW wa` | (wa) ← A | 1,2,3,4 |
+| `LD A,(wa)` | `LDAW wa` | A ← (wa) | 1,2,3,4 |
+| `LD (rpa),a` | `STAX rpa` | (rpa) ← (wa) | 1,2 |
+| `LD (rpa2),a` | `STAX rpa2` | (rpa2) ← (wa) | 3,4 |
+| `LD A,(rpa)` | `LDAX rpa` | (wa) ← (rpa) | 1,2 |
+| `LD A,(rpa2)` | `LDAX rpa2` | (wa) ← (rpa2) | 3,4 |
+| `LD rp3,EA` | `DMOV rp3,EA` | rp3 ← EA | 3,4 |
+| `LD sr3,EA` | `DMOV sr3,EA` | sr3 ← EA | 3,4 |
+| `LD EA,sr4` | `DMOV EA,sr4` | EA ← sr4 | 3,4 |
+| `LD EA,rp3` | `DMOV EA,rp3` | EA ← rp3 | 3,4 |
+| `LD (word),BC` | `SBCD word` | (word) ← BC | 1,2,3,4 |
+| `LD (word),DE` | `SDED word` | (word) ← DE | 1,2,3,4 |
+| `LD (word),HL` | `SHLD word` | (word) ← HL | 1,2,3,4 |
+| `LD (word),SP` | `SSPD word` | (word) ← SP | 1,2,3,4 |
+| `LD (rpa3),EA` | `STEAX rpa3` | (rpa3) ← EA | 3,4 |
+| `LD BC,(word)` | `LBCD word` | BC ← (word) | 1,2,3,4 |
+| `LD DE,(word)` | `LDED word` | DE ← (word) | 1,2,3,4 |
+| `LD HL,(word)` | `LHLD word` | HL ← (word) | 1,2,3,4 |
+| `LD SP,(word)` | `LSPD word` | SP ← (word) | 1,2,3,4 |
+| `LD EA,(rpa3)` | `LDEAX rpa3` | EA ← (word) | 3,4 |
+| `LD rp,word` | `LXI rp,word` | rp ← word | 1,2,3,4 |
+| `LD EA,word` | `LXI EA,word` | EA ← word | 3,4 |
+| `ADD A,(rpa)` | `ADDX rpa` | A ← A+(rpa) | 1,2,3,4 |
+| `ADD A,byte` | `ADI A,byte` | A ← A+byte | 1,2,3,4 |
+| `ADD r,byte` | `ADI r,byte` | r ← r+byte | 2,3,4 |
+| `ADD sr2,byte` | `ADI sr2,byte` | sr2 ← A+sr2 | 2,3,4 |
+| `ADD A,(wa)` | `ADDW wa` | A ← A+(wa) | 2,3,4 |
+| `ADD EA,r2` | `EADD EA,r2` | EA ← EA+r2 | 3,4 |
+| `ADD EA,rp3` | `DADD EA,rp3` | EA ← EA+rp3 | 3,4 |
+| `ADC A,(rpa)` | `ADCX rpa` | A ← A+(rpa)+CY | 1,2,3,4 |
+| `ADC A,byte` | `ACI A,byte` | A ← A+byte+CY | 1,2,3,4 |
+| `ADC r,byte` | `ACI r,byte` | r ← r+A+CY | 2,3,4 |
+| `ADC sr2,byte` | `ACI sr2,byte` | sr2 ← A+sr2+CY | 2,3,4 |
+| `ADC A,(wa)` | `ADCW wa` | A ← A+(wa)+CY | 2,3,4 |
+| `ADC EA,rp3` | `DADC EA,rp3` | EA ← EA+rp3+CY | 3,4 |
+| `ADDNC A,(rpa)` | `ADDNCX rpa` | A ← A+(rpa) | 1,2,3,4 |
+|  |  | skip if !CY |  |
+| `ADDNC A,byte` | `ADINC A,byte` | A ← A+byte | 1,2,3,4 |
+|  |  | skip if !CY |  |
+| `ADDNC r,byte` | `ADINC r,byte` | r ← r+A | 2,3,4 |
+|  |  | skip if !CY |  |
+| `ADDNC sr2,byte` | `ADINC sr2,byte` | sr2 ← A+sr2 | 2,3,4 |
+|  |  | skip if !CY |  |
+| `ADDNC A,(wa)` | `ADDNCW wa` | A ← A+(wa) | 2,3,4 |
+|  |  | skip if !CY |  |
+| `ADDNC EA,rp3` | `DADDNC EA,rp3` | EA ← EA+rp3 | 3, 4 |
+|  |  | skip if !CY |  |
+| `SUB A,(rpa)` | `SUBX rpa` | A ← A-(rpa) | 1,2,3,4 |
+| `SUB A,byte` | `SUI A,byte` | A ← A-byte | 1,2,3,4 |
+| `SUB r,byte` | `SUI r,byte` | r ← r-A | 2,3,4 |
+| `SUB sr2,byte` | `SUI sr2,byte` | sr2 ← A-sr2 | 2,3,4 |
+| `SUB A,(wa)` | `SUBW wa` | A ← A-(wa) | 2,3,4 |
+| `SUB EA,r2` | `ESUB EA,r2` | EA ← EA-r2 | 3,4 |
+| `SUB EA,rp3` | `DSUB EA,rp3` | EA ← EA-rp3 | 3,4 |
+| `SBB A,(rpa)` | `SBBX rpa` | A ← A-(rpa)-CY | 1,2,3,4 |
+| `SBB A,byte` | `SBI A,byte` | A ← A-byte-CY | 1,2,3,4 |
+| `SBB r,byte` | `SBI r,byte` | r ← r-A-CY | 2,3,4 |
+| `SBB sr2,byte` | `SBI sr2,byte` | sr2 ← A-sr2-CY | 2,3,4 |
+| `SBB A,(wa)` | `SBBW wa` | A ← A-(wa)-CY | 2,3,4 |
+| `SBB EA,rp3` | `DSBB EA,rp3` | EA ← EA-rp3-CY | 3,4 |
+| `SUBNB A,(rpa)` | `SUBNBX rpa` | A ← A-(rpa) | 1,2,3,4 |
+|  |  | skip if !CY |  |
+| `SUBNB A,byte` | `SUINB A,byte` | A ← A-byte | 1,2,3,4 |
+|  |  | skip if !CY |  |
+| `SUBNB r,byte` | `SUINB r,byte` | r ← r-A | 2,3,4 |
+|  |  | skip if !CY |  |
+| `SUBNB sr2,byte` | `SUINB sr2,byte` | sr2 ← A-sr2 | 2,3,4 |
+|  |  | skip if !CY |  |
+| `SUBNB A,(wa)` | `SUBNBW wa` | A ← A-(wa) | 2,3,4 |
+|  |  | skip if !CY |  |
+| `SUBNB EA,rp3` | `DSUBNB EA,rp3` | EA ← EA-rp3 | 3,4 |
+|  |  | skip if !CY |  |
+| `AND A,r` | `ANA A,r` | A ← A AND r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `AND r,A` | `ANA r,A` | r ← A AND r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `AND A,(rpa)` | `ANAX rpa` | A ← A AND (rpa) | 1,2,3,4 |
+| `AND A,byte` | `ANI A,byte` | A ← A AND byte | 1,2,3,4 |
+| `AND r,byte` | `ANI r,byte` | r ← r AND byte | 2,3,4 |
+| `AND sr2,byte` | `ANI sr2,byte` | sr2 ← sr2 AND byte | 1,2,3,4 |
+| `AND A,(wa)` | `ANAW wa` | A ← A AND (wa) | 2,3,4 |
+| `AND (wa),byte` | `ANIW wa,byte` | (wa) ← (wa) AND byte | 1,2,3,4 |
+| `AND EA,rp3` | `DAN EA,rp3` | EA ← EA AND rp3 | 3,4 |
+| `OR A,r` | `ORA A,r` | A ← A OR r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `OR r,A` | `ORA r,A` | r ← A OR r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `OR A,(rpa)` | `ORAX rpa` | A ← A OR (rpa) | 1,2,3,4 |
+| `OR A,byte` | `ORI A,byte` | A ← A OR byte | 1,2,3,4 |
+| `OR r,byte` | `ORI r,byte` | r ← r OR byte | 2,3,4 |
+| `OR sr2,byte` | `ORI sr2,byte` | sr2 ← sr2 OR byte | 1,2,3,4 |
+| `OR A,(wa)` | `ORAW wa` | A ← A OR (wa) | 2,3,4 |
+| `OR (wa),byte` | `ORIW wa,byte` | (wa) ← (wa) OR byte | 1,2,3,4 |
+| `OR EA,rp3` | `DOR EA,rp3` | EA ← EA OR rp3 | 3,4 |
+| `XOR A,r` | `XRA A,r` | A ← A XOR r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `XOR r,A` | `XRA r,A` | r ← A XOR r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `XOR A,(rpa)` | `XRAX rpa` | A ← A XOR (rpa) | 1,2,3,4 |
+| `XOR A,byte` | `XRI A,byte` | A ← A XOR byte | 2,3,4 |
+| `XOR r,byte` | `XRI r,byte` | r ← r XOR byte | 2,3,4 |
+| `XOR sr2,byte` | `XRI sr2,byte` | sr2 ← sr2 XOR byte | 2,3,4 |
+| `XOR A,(wa)` | `XRAW wa` | A ← A XOR (wa) | 2,3,4 |
+| `XOR EA,rp3` | `DXR EA,rp3` | EA ← EA XOR rp3 | 3,4 |
+| `SKGT A,r` | `GTA A,r` | skip if A>r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKGT r,A` | `GTA r,A` | skip if r>A | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKGT A,(rpa)` | `GTAX rpa` | skip if A>(rpa) | 1,2,3,4 |
+| `SKGT A,byte` | `GTI A,byte` | skip if A>byte | 1,2,3,4 |
+| `SKGT r,byte` | `GTI r,byte` | skip if r>byte | 2,3,4 |
+| `SKGT sr2,byte` | `GTI sr2,byte` | skip if sr2>byte | 2,3,4 |
+| `SKGT A,(wa)` | `GTAW wa` | skip if A>(wa) | 2,3,4 |
+| `SKGT (wa),byte` | `GTIW wa,byte` | skip if (wa)>byte | 1,2,3,4 |
+| `SKGT EA,rp3` | `DGT EA,rp3` | skip if EA>rp3 | 3,4 |
+| `SKLT A,r` | `LTA A,r` | skip if A<r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKLT r,A` | `LTA r,A` | skip if r<A | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKLT A,(rpa)` | `LTAX rpa` | skip if A<(rpa) | 1,2,3,4 |
+| `SKLT A,byte` | `LTI A,byte` | skip if A<byte | 1,2,3,4 |
+| `SKLT r,byte` | `LTI r,byte` | skip if r<byte | 2,3,4 |
+| `SKLT sr2,byte` | `LTI sr2,byte` | skip if sr2<byte | 2,3,4 |
+| `SKLT A,(wa)` | `LTAW wa` | skip if A<(wa) | 2,3,4 |
+| `SKLT (wa),byte` | `LTIW wa,byte` | skip if (wa)<byte | 1,2,3,4 |
+| `SKLT EA,rp3` | `DLT EA,rp3` | skip if EA<rp3 | 3,4 |
+| `SKNE A,r` | `NEA A,r` | skip if A ≠ r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKNE r,A` | `NEA r,A` | skip if r ≠ A | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKNE A,(rpa)` | `NEAX rpa` | skip if A ≠ (rpa) | 1,2,3,4 |
+| `SKNE A,byte` | `NEI A,byte` | skip if A ≠ byte | 1,2,3,4 |
+| `SKNE r,byte` | `NEI r,byte` | skip if r ≠ byte | 2,3,4 |
+| `SKNE sr2,byte` | `NEI sr2,byte` | skip if sr2 ≠ byte | 2,3,4 |
+| `SKNE A,(wa)` | `NEAW wa` | skip if A ≠ (wa) | 2,3,4 |
+| `SKNE (wa),byte` | `NEIW wa,byte` | skip if (wa) ≠ byte | 1,2,3,4 |
+| `SKNE EA,rp3` | `DNE EA,rp3` | skip if EA ≠ rp3 | 3,4 |
+| `SKEQ A,r` | `EQA A,r` | skip if A=r | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKEQ r,A` | `EQA r,A` | skip if r=A | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKEQ A,(rpa)` | `EQAX rpa` | skip if A=(rpa) | 1,2,3,4 |
+| `SKEQ A,byte` | `EQI A,byte` | skip if A=byte | 1,2,3,4 |
+| `SKEQ r,byte` | `EQI r,byte` | skip if r=byte | 2,3,4 |
+| `SKEQ sr2,byte` | `EQI sr2,byte` | skip if sr2=byte | 2,3,4 |
+| `SKEQ A,(wa)` | `EQAW wa` | skip if A=(wa) | 2,3,4 |
+| `SKEQ (wa),byte` | `EQIW wa,byte` | skip if (wa)=byte | 1,2,3,4 |
+| `SKEQ EA,rp3` | `DEQ EA,rp3` | skip if AEA=rp3 | 3,4 |
+| `SKON A,r` | `ONA A,r` | skip if (A AND r) ≠ 0 | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKON r,A` | `ONA r,A` | skip if (r AND A) ≠ 0 | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKON A,(rpa)` | `ONAX rpa` | skip if (A AND (rpa)) ≠ 0 | 1,2,3,4 |
+| `SKON A,byte` | `ONI A,byte` | skip if (A AND byte) ≠ 0 | 1,2,3,4 |
+| `SKON r,byte` | `ONI r,byte` | skip if (r AND byte) ≠ 0 | 2,3,4 |
+| `SKON sr2,byte` | `ONI sr2,byte` | skip if (sr2 AND byte) ≠ 0 | 2,3,4 |
+| `SKON A,(wa)` | `ONAW wa` | skip if (A AND (wa)) ≠ 0 | 2,3,4 |
+| `SKON (wa),byte` | `ONIW wa,byte` | skip if (wa) AND byte ≠ 0 | 1,2,3,4 |
+| `SKON EA,rp3` | `DON EA,rp3` | skip if (EA AND rp3) ≠ 0 | 3,4 |
+| `SKOFF A,r` | `OFFA A,r` | skip if (A AND r)=0 | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKOFF r,A` | `OFFA r,A` | skip if (r AND A)=0 | 1,2,3,4 |
+|  |  |  | (r ≠ V) |
+|  |  |  | 2,3,4 |
+|  |  |  | (r=V) |
+| `SKOFF A,(rpa)` | `OFFAX rpa` | skip if (A AND (rpa))=0 | 1,2,3,4 |
+| `SKOFF A,byte` | `OFFI A,byte` | skip if (A AND byte)=0 | 1,2,3,4 |
+| `SKOFF r,byte` | `OFFI r,byte` | skip if (r AND byte)=0 | 2,3,4 |
+| `SKOFF sr2,byte` | `OFFI sr2,byte` | skip if (sr2 AND byte)=0 | 2,3,4 |
+| `SKOFF A,(wa)` | `OFFAW wa` | skip if (A AND (wa))=0 | 2,3,4 |
+| `SKOFF (wa),byte` | `OFFIW wa,byte` | skip if (wa) AND byte=0 | 1,2,3,4 |
+| `SKOFF EA,rp3` | `DOFF EA,rp3` | skip if (EA AND rp3)=0 | 3,4 |
+| `INC r2` | `INR r2` | r2 ← r2+1 | 1,2,3,4 |
+| `INC (wa)` | `INRW wa` | (wa) ← (wa)+1 | 1,2,3,4 |
+| `INC rp` | `INX rp` | rp ← rp+1 | 1,2,3,4 |
+| `DEC r2` | `DCR r2` | r2 ← r2-1 | 1,2,3,4 |
+| `DEC (wa)` | `DCRW wa` | (wa) ← (wa)-1 | 1,2,3,4 |
+| `DEC rp` | `DCX rp` | rp ← rp-1 | 1,2,3,4 |
+
+
+## SC/MP displacement and register symbols
+
+With P1–P3 as the base register, displacement `-128` (`80` hex) selects the contents of the E register. AS warns when a numeric expression produces this value, since it may be unintended. Write `ld e(p1)` to select E explicitly without a warning, or define a register symbol with `ereg reg e` and use `ld ereg(p1)`. With P0/PC, -128 is an ordinary displacement and E is not allowed. PC addressing cannot use auto-increment.
+
+
+## Z80 and Z380 generic jumps
+
+`J` selects the shortest valid relative or absolute jump based on distance and condition. On Z80 and derived targets (Z80UNDOC, Z180, Rabbit2000 and LR35902), relative jumps reach -128 through +127 bytes and support only selected conditions. On Z380, the largest relative form reaches approximately ±8 MiB before an absolute form is needed. Choose this instruction carefully: relative code is position-independent, whereas absolute jumps require relocation.
+
+In 8080/8085 Z80 syntax, `J` is always translated to `JP`, since these processors have no relative jump instruction.
+
+## μCOM-43 CZP
+
+`CZP` performs a one-byte call to addresses 0, 4, 8, …, 60. Documentation differs on whether its operand is the address or the opcode vector (0…15). AS interprets values above 15 as addresses and values not divisible by four as vectors. Zero works either way. For 4, 8 and 12, a CODE-space symbol means an address; an untyped number means a vector and produces warning 480.
+
+Define an address with `dest LABEL 4` and use `CZP dest`. If a vector is intended, an `EXPECT 480` / `ENDEXPECT` block can acknowledge the ambiguity.
+
+## AT&T WE32xxx (Bellmac32)
+
+`WE32100` and `WE32200` are supported. WE32200 adds sixteen CPU registers,
+indexed and auto-increment/decrement addressing, and additional instructions.
+`EXECMODE` selects Kernel, Executive, Supervisor, or User mode (0–3), allowing
+AS to check privileged instructions and register accesses.
+
+`BYTE`, `HALF`, and `WORD` correspond to integer `DB`, `DW`, and `DD`;
+`DS` reserves storage. Register access diagnostics 1442 and 1443 identify
+kernel-only registers and registers writable only in kernel mode.
+
+### TMS340xx
+
+Select `34010` or `34020`. The targets use Intel integer syntax and bit addresses: TMS34010 addresses 1 Gbit, TMS34020 4 Gbit. Instructions require 16-bit alignment. TMS34020 adds a coprocessor interface and additional instructions. `REG ON/OFF` controls the default aliases: SADDR=B0, SPTCH=B1, DADDR=B2, DPTCH=B3, OFFSET=B4, WSTART=B5, WEND=B6, DYDX=B7, COLOR0=B8, COLOR1=B9, COUNT=B10, INC1=B11, INC2=B12 and PATTRN1=B13. They are enabled by default.
+
+`iso650` is an FPGA implementation of the uPD650 with a 4096-byte address space and an additional NAND instruction, rather than the original's 2000 bytes.
+
+WE32xxx supports MAU instructions with `FPU ON`. Register aliases can be defined with `REG`. HALF and WORD data are big endian, while integer operands inside machine instructions are little endian.
+
+### CR16A/B
+
+CR16A supports 256 KiB, with only the first 128 KiB usable for executable code. CR16B extends the address space to 2 MiB. `CPU CR16B:MODEL=0` chooses the compatible small memory model, whose branch and jump instructions address only the first 128 KiB. `MODEL=1` selects the large model and is the default; it changes their encoding to reach all 2 MiB.
+
+### CR16C
+
+CR16C supports 16 MiB and is source-compatible with CR16A/B, with different binary encodings. It uses C integer syntax and supports `SUPMODE`. `ASSUME SR:1` announces compatibility mode, reducing R12 through SP to 16 bits, adding `(R13_L,R12_L)`, `(RA_L,R13_L)`, `(SP_L,RA_L)` and `(SP_H,SP_L)` pairs, and disabling index addressing. It also permits shorter displacement forms for zero or values below 0x4000. `ASSUME SR:0` is the default native-width mode.
+
+### Tiny BASIC Intermediate Language
+
+The preliminary `TBIL` target emits Tiny BASIC IL bytecode. It uses Motorola integer syntax, `.` as its program counter, and a code address range of `$0000`–`$1fff`. A label starts with a colon.
+
+CP-1600 accepts PC and SP as aliases for R7 and R6, and register symbols defined with `REG`. `BLGE` is the carry-branch alias. SDBD’s high-byte instruction word is limited to bits 0–7. Unknown instruction fields are marked with question marks in the listing.
+
+### SuperH variants
+
+| Target | Core and optional units |
+| --- | --- |
+| SH7000 | SH1 |
+| SH7600 | SH2 |
+| SH7615 | SH2 with DSP |
+| SH7700 | SH3 |
+| SH7720 | SH3 with DSP |
+| SH7750 | SH4 |
+| SH7780 | SH4A |
+| SH7201 | SH2A |
+| SH7205 | SH2A with 64-bit FPU |
+
+`FPU` and `DSP` control the corresponding optional instruction sets; `SUPMODE` controls privileged instructions. SH2A adds 12-bit displacement register-indirect addressing and bit operations. Existing `REG`, `DC`, `DS`, `PADDING`, `COMPLITERALS` and `LTORG` directives remain available.

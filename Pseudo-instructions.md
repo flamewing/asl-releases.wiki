@@ -205,6 +205,10 @@ Bits that have been defined this way may be used just like a argument duple of r
 
 The Z8000 features instructions to set and clear bits, however they cannot access addresses in I/O space. For this reason, both `DEFBIT` and `DEFBITB` only allow to define bit objects in memory space. The differentiation in operand size is important because the Z8000 is a big endian processor: bit _n_ of a 16 bit word at address _m_ corresponds to bit _n_ of an 8-bit byte at address _m+1_.
 
+#### μPD7807...μPD7809
+
+The lowest 16 bytes of the working area and special registers with an address below 16 are bit addressable.
+
 ### DEFBITFIELD
 
 _valid for: S12Z_
@@ -251,8 +255,10 @@ PIO_ctrl   port PIO_port_A+3
 
 ### REG and NAMEREG
 
-_valid for: 680x0, AVR, M\*Core, ST9, 80C16x, Z8000, KCPSM (`NAMEREG` valid only for KCPSM(3)), LatticeMico8, MSP430(X)_
+_valid for: 680x0, AVR, M\*Core, ST9, 80C16x, Z80 family, Z8000, KCPSM (`NAMEREG` valid only for KCPSM(3)), LatticeMico8, MSP430(X)_
 Though it always has the same syntax, this instruction has a slightly different meaning from processor to processor: If the processor uses a separate addressing space for registers, `REG` has the same effect as a simple `EQU` for this address space (e.g. for the ST9). `REG` defines register symbols for all other processors whose function is described in [[Register Symbols|Assembler-Usage#register-symbols]].
+
+For the Z80 family, a register symbol may be defined for any register known to the Z80, undocumented Z80, Z180, Rabbit 2000, or Z380 backends.  Availability and operand-context restrictions are checked when the symbol is used, allowing common include files to define aliases before selecting a particular family member. Shadow register `AF'` is not currently supported as a `REG` value.
 
 `NAMEREG` exists for compatibility reasons to the original KCPSM assembler. It has an identical function, however both register and symbolic name are given as arguments, for example:
 
@@ -303,6 +309,8 @@ _valid for: all processors_
 Though the `CHARSET` statement gives unlimited freedom in the character assignment between host and target platform, switching among different character _sets_ can become quite tedious if several character sets have to be supported on the target platform. The `CODEPAGE` instruction however allows to define and keep different character sets and to switch with a single statement among them. `CODEPAGE` expects one or two arguments: the name of the set to be used hereafter and optionally the name of another table that defines its initial contents (the second parameter therefore only has a meaning for the first switch to the table when AS automatically creates it). If the second parameter is missing, the initial contents of the new table are copied from the previously active set. All subsequent `CHARSET` statements _only_ modify the new set.
 
 At the beginning of a pass, AS automatically creates a single character set with the name `STANDARD` with a one-to-one translation. If no `CODEPAGE` instructions are used, all settings made via `CHARSET` refer to this table.
+
+If a code page is created with the one-argument form of `CODEPAGE` and then used for character translation before any `CHARSET` operation modifies it, AS emits a warning once for that code page. The two-argument form is exempt from this warning.
 
 ### ENUM, NEXTENUM, and ENUMCONF
 
@@ -373,13 +381,14 @@ AS checks at the end of a pass if there are stacks that are not empty and issues
 
 _valid for: all processors_
 
-`ORG` allows to load the internal address counter (of the assembler) with a new value. The value range depends on the currently selected segment and on the processor type (table [Address Ranges for `ORG` table](#table-address-ranges-for-org)). The lower bound is always zero, and the upper bound is the given value minus 1.
+`ORG` allows to load the internal address counter (of the assembler) with a new value. The value range depends on the currently selected segment and on the processor type ([Address Ranges for `ORG` table](#table-address-ranges-for-org)). The lower bound is always zero, and the upper bound is the given value minus 1.
 
 **CAUTION**: If the `PHASE` instruction is also used, one has to keep in mind that the argument of `ORG` always is the _load address_ of the code. Expressions using the $ or symbol to refer to the current program counter however deliver the _execution address_ of the code and do not yield the desired result when used as argument for `ORG`. The `RORG` statement ([RORG](#rorg)) should be used in such cases.
 
 ##### **Table:** Address Ranges for `ORG`
 
 <!-- markdownlint-disable MD033-->
+
 |                    |                 |               |          |          |        |          |               |     |          |          |
 | :----------------- | :-------------: | :-----------: | :------: | :------: | :----: | :------: | :-----------: | :-: | :------: | :------: |
 | Target             |      CODE       |     DATA      |  I-DATA  |  X-DATA  | Y-DATA | BIT-DATA |      IO       | REG | ROM-DATA | EE-DATA  |
@@ -441,8 +450,10 @@ _valid for: all processors_
 | 29XXX              |       4G        |      ---      |   ---    |   ---    |  ---   |   ---    |      ---      | --- |   ---    |   ---    |
 | 80C166             |      256K       |      ---      |   ---    |   ---    |  ---   |   ---    |      ---      | --- |   ---    |   ---    |
 | 80C167             |       16M       |      ---      |   ---    |   ---    |  ---   |   ---    |      ---      | --- |   ---    |   ---    |
+| GBZ80/LR35902      |       64K       |      ---      |   ---    |   ---    |  ---   |   ---    |      ---      | --- |   ---    |   ---    |
 | Z80                |       64K       |      ---      |   ---    |   ---    |  ---   |   ---    |      256      | --- |   ---    |   ---    |
 | Z180               |    512K[^O2]    |               |          |          |        |          |      256      |     |          |   ---    |
+| eZ80               |       16M       |      ---      |   ---    |   ---    |  ---   |   ---    |      64K      | --- |   ---    |   ---    |
 | Z380               |       4G        |               |          |          |        |          |      4G       |     |          |          |
 | Z8                 |       64K       |      256      |   ---    |   ---    |  ---   |   ---    |      ---      | --- |   ---    |   ---    |
 | eZ8                |       64K       |      256      |   ---    |   64K    |  ---   |   ---    |      ---      | --- |   ---    |   ---    |
@@ -669,9 +680,12 @@ The processors can roughly be distinguished in families, inside the families dif
 
     Apart from a different set of SFRs (which however strongly vary from version to version), the 80196 knows several new instructions and supports a 'windowing' mechanism to access the larger internal RAM. The 80196N family extends the address space to 16 Mbytes and introduces a set of instructions to access addresses beyond 64Kbytes. The 80296 extends the CPU core by instructions for signal processing and a second windowing register, however removes the Peripheral Transaction Server (PTS) and therefore looses again two machine instructions.
 
-26. 8080 → 8085 → 8085UNDOC
+26. 8080 → V30EMU → 8085 → 8085UNDOC
 
-    The 8085 knows the additional commands `RIM` and `SIM` for controlling the interrupt mask and the two I/O-pins. The type `8085UNDOC` enables additional instructions that are not documented by Intel. These instructions are documented in section [[8085UNDOC|Processor-specific-Hints#8085undoc).
+    The 8085 knows the additional commands `RIM` and `SIM` for controlling the interrupt mask and the two I/O-pins. The type `8085UNDOC` enables additional instructions that are not documented by Intel. These instructions are documented in section [[8085UNDOC|Processor-specific-Hints#8085undoc]].
+
+
+    `V30EMU` extends 8080 with `RETEM` and `CALLN`, which end or interrupt 8080 emulation on a V20/V30.
 
 27. 8086 → 80186 → V30 → V35
 
@@ -699,9 +713,11 @@ The processors can roughly be distinguished in families, inside the families dif
 
     80C167 and 80C165/163 have an address space of 16 Mbytes instead of 256 Kbytes, and furthermore they know some additional instructions for extended addressing modes and atomic instruction sequences. They are 'second generation' processors and differ from each other only in the amount of on-chip peripherals.
 
-34. Z80 → Z80UNDOC → Z180 → Z380
+34. LR35902/GBZ80 → Z80 → Z80UNDOC → Z180 → eZ80190/eZ80L92/eZ80F91/eZ80F92/eZ80F93 → Z380
 
     While there are only a few additional instructions for the Z180, the Z380 owns 32-bit registers, a linear address space of 4 Gbytes, a couple of instruction set extensions that make the overall instruction set considerably more orthogonal, and new addressing modes (referring to index register halves, stack relative). These extensions partially already exist on the Z80 as undocumented extensions and may be switched on via the Z80UNDOC variant. A list with the additional instructions can be found in the chapter with processor specific hints.
+
+    The Game Boy's LR35902 combines features of the 8080 and Z80. It has no IX/IY registers, I/O address space, or second register bank, and omits several Z80 instructions. Select `LR35902` or `GBZ80`; its code address space is 64 Kbytes.
 
 35. Z8601, Z8603, z86C03, z86E03, Z86C06, Z86E06, Z86C08, Z86C21, Z86E21, Z86C30, Z86C31, Z86C32
     Z86C40 → Z88C00, Z88C01 → eZ8, Z8F0113, Z8F011A, Z8F0123, Z8F012A, Z8F0130, Z8F0131, Z8F0213, Z8F021A, Z8F0223, Z8F022A, Z8F0230, Z8F0231, Z8F0411, Z8F0412, Z8F0413, Z8F041A, Z8F0421, Z8F0422, Z8F0423, Z8F042A, Z8F0430, Z8F0431, Z8F0811, Z8F0812, Z8F0813, Z8F081A, Z8F0821, Z8F0822, Z8F0823, Z8F082A, Z8F0830, Z8F0831, Z8F0880, Z8F1232, Z8F1233, Z8F1621, Z8F1622, Z8F1680, Z8F1681, Z8F1682, Z8F2421, Z8F2422, Z8F2480, Z8F3221, Z8F3222, Z8F3281, Z8F3282, Z8F4821, Z8F4822, Z8F4823, Z8F6081, Z8F6082, Z8F6421, Z8F6422, Z8F6423, Z8F6481, Z8F6482
@@ -844,9 +860,10 @@ The processors can roughly be distinguished in families, inside the families dif
 
 72. 7800, 7801, 7802
     78C05, 78C06
+    7807, 7808, 7809
     7810 → 78C10, 78C11, 78C12, 78C14, 78C17, 78C18
 
-    μPD7800 to μPD7802 represent the "first generation" of the uCOM87 family from NEC. μPD78C05 and μPD78C06 are reduced variants that implement only a subset of the instruction set. All μPD781x variants belong to the uCOM87AD series, which - aside from an A/D converter - also supports additional registers and machine instructions.
+    μPD7800 to μPD7802 represent the first generation of the NEC uCOM87 family. μPD78C05 and μPD78C06 implement a reduced instruction set. The 7807 to 7809 greatly extend the instruction set. The μPD781x variants belong to the uCOM87AD series, which adds an A/D converter but removes the bit-processing instructions.
 
     **NOTE:** The instruction set is only partially binary upward compatible! The NMOS version μPD7810 has no stop-mode; the respective command and the ZCM register are omitted.
 
@@ -980,7 +997,7 @@ As not all processor names are built only out of numbers and letters from A...F,
 
 The assembler implicitly switches back to the `CODE` segment when a `CPU` instruction is executed. This is done because `CODE` is the only segment all processors support.
 
-The default processor type is 68008, unless it has been changed via the command line option with same name.
+The default processor type is `NONE`. Set a target with `CPU` or `-cpu` before emitting instructions or data. Target-independent directives, including constant and macro definitions, remain available before selecting a target. `NONE` may also be selected explicitly.
 
 Some targets define options or variants that are so fundamental for operation, that they have to be selected with the `CPU` instruction. Such options are appended to the argument, separated by double colons:
 
@@ -989,6 +1006,12 @@ Some targets define options or variants that are so fundamental for operation, t
 ```
 
 See the respective section with processor-specific hints to check whether a certain target supports such options.
+
+### ACCMODE
+
+_valid for: VAX_
+
+Select the access mode assumed for subsequent instructions: `KERNEL` (0), `EXECUTIVE` (1), `SUPERVISOR` (2), or `USER` (3). The default is user mode. Instructions requiring higher privilege are checked against this setting; the symbol `ACCMODE` reports its numeric value.
 
 ### SUPMODE, FPU, PMMU, CUSTOM
 
@@ -1057,11 +1080,17 @@ Similar to the previous instructions, the argument to `PADDING` may be either `O
 
 ### PACKING
 
-_valid for: AVR_
+_valid for: 56000, AVR, TMS320C3x/C4x, TMS320C6x, MN1610, CP1600, μPD7720/7725, μPD77230_
 
 In some way, `PACKING` is similar to `PADDING`, it just has a somewhat opposite effect: While `PADDING` extends the disposed data to get full words and keep a possible alignment, `PACKING` squeezes several values into a single word. This makes sense for the AVR's code segment since the CPU has a special instruction (`LPM`) to access single bytes within a 16-bit word. In case this option is turned on (argument `ON`), two byte values are packed into a single word by `DATA`, similar to the single characters of string arguments. The value range of course reduces to -128...+255. If this option is turned off (argument `OFF`), each integer argument obtains its own word and may take values from -32768...+65535.
 
 This distinction is only made for integer arguments of `DATA`, strings will always be packed. Keep further in mind that packing of values only works within the arguments of a `DATA` statement; if one has subsequent `DATA` statements, there will still be half-filled words when the argument count is odd!
+
+### WARNRELATIVE
+
+_valid for: Z80-derived targets_
+
+`WARNRELATIVE ON` warns when an absolute jump can use a shorter relative instruction. The default is OFF unless enabled by `-wrelative`; `-wno-relative` disables the command-line default. The symbol `WARNRELATIVE` reports the current setting.
 
 ### MAXMODE
 
@@ -1083,9 +1112,15 @@ _valid for: MCS-251_
 
 Intel substantially extended the 8051 instruction set with the 80C251, but unfortunately there was only a single free opcode for all these new instructions. To avoid a processor that will be eternally crippled by a prefix, Intel provided two operating modes: the binary and the source mode. The new processor is fully binary compatible to the 8051 in binary mode, all new instructions require the free opcode as prefix. In source mode, the new instructions exchange their places in the code tables with the corresponding 8051 instructions, which in turn then need a prefix. One has to inform AS whether the processor operates in source mode (`ON`) or binary mode (`OFF`) to enable AS to add prefixes when required. The current setting may be read from the variable `INSRCMODE`. The default is `OFF`.
 
+### PLAINBASE
+
+_valid for: 6809_
+
+Indexed addresses require the explicit empty displacement, such as `lda ,x`. `PLAINBASE ON` also accepts `lda x` as indexed addressing, restoring the historical shorthand. The symbol `PLAINBASE` reports the current setting. The command-line switch `-plainbase` enables this behavior from the start.
+
 ### BIGENDIAN
 
-_valid for: MCS-51/251, PowerPC, SC/MP_
+_valid for: MCS-51/251, PowerPC, SC/MP, 2650, NS32000_
 
 Intel broke with its own principles when the 8051 series was designed: in contrast to all traditions, the processor uses big-endian ordering for all multi-byte values! While this was not a big deal for MCS-51 processors (the processor could access memory only in 8-bit portions, so everyone was free to use whichever endianess one wanted), it may be a problem for the 251 as it can fetch whole (long-)words from memory and expects the MSB to be first. As this is not the way of constant disposal earlier versions of AS used, one can use this instruction to toggle between big and little endian mode for the instructions `DB, DW, DD, DQ,` and `DT`. `BIGENDIAN OFF` (the default) puts the LSB first into memory as it used to be on earlier versions of AS, `BIGENDIAN ON` engages the big-endian mode compatible to the MCS-251. One may of course change this setting as often as one wants; the current setting can be read from the symbol with the same name.
 
@@ -1216,7 +1251,13 @@ In contrast to its 'predecessors' like the 6800 and 6502, the position of the di
 
 #### 68HC11K4
 
-Also for the HC11, the designers finally weren't able to avoid the major sin: using a banking scheme to address more than 64 Kbytes with only 16 address lines. The registers `MMSIZ`, `MMWBR`, `MM1CR`, and `MM2CR` control whether and how the additional 512K address ranges are mapped into the physical address space. AS initially assumes the reset state of these registers, i.e. all are set to $00 and windowing is disabled.
+The HC11 uses banking to address more than 64 Kbytes with 16 address lines. The registers `MMSIZ`, `MMWBR`, `MM1CR`, and `MM2CR` control how the additional 512K address ranges are mapped into the CPU's address space. AS initially assumes their reset state: all are `$00` and windowing is disabled.
+
+`ASSUME` also accepts `CONFIG`, `INIT`, and `INIT2`. These describe the mapping of I/O registers, internal RAM, and EEPROM into CPU address space, which takes priority over windowed memory. `PRWINS` displays the current registers and mapping.
+
+#### Z180
+
+The Z180's MMU maps the CPU's 64 Kbyte logical address space into a 512 Kbyte physical space. Set `CBAR`, `CBR`, and `BBR` with `ASSUME` to describe this mapping. AS keeps a mapping table but does not automatically translate physical addresses into logical addresses for this target. Use `phys2cpu()` to query the mapping, and `PRWINS` to display it. The common mapping table also supports `cpu2phys()` for the reverse direction.
 
 #### 68HC12X
 
@@ -1277,6 +1318,31 @@ Valid arguments behind the colon are `CODE`, `DATA` and `NOTHING`. The latter va
 ```asm
       CS:CODE, DS:DATA, ES:NOTHING, SS:NOTHING
 ```
+
+#### Z280
+
+`ASSUME I:1` tells AS that I/O is forbidden in user mode; I/O instructions
+then issue a warning unless `SUPMODE` is enabled. Z280's MMU maps its 64 KB
+logical address space into 16 MB of physical memory. Use `ASSUME` to set
+`MMUMCR`, `UPD0`–`UPD15`, and `SPD0`–`SPD15`.
+
+| Register bits | Meaning |
+| --- | --- |
+| MMUMCR 15 (UTE) | Enable user-mode translation |
+| MMUMCR 14 (UPD) | Separate user program and data mappings |
+| MMUMCR 11 (STE) | Enable system-mode translation |
+| MMUMCR 10 (SPD) | Separate system program and data mappings |
+| UPDn/SPDn 3 (V) | Page descriptor valid |
+| UPDn/SPDn 15–4 or 15–5 | Physical page frame address, bits 23–12 or 23–13 |
+
+`SUPMODE` selects which mapping applies. `PRWINS` displays the mapped windows.
+The full physical address space can also be used through `PHASE`.
+
+#### eZ80
+
+In Z80 mode (`ASSUME ADL:0`), BC, DE, HL, IX, IY and SP are 16 bits wide and address the 64 Kbyte page selected by MBASE. Absolute addresses and non-byte immediate operands use two bytes. In ADL mode (`ASSUME ADL:1`), these registers are 24 bits wide, the full 16 Mbyte address space is available, and these operands use three bytes. Instruction suffixes can override the assumed mode.
+
+`ASSUME MBASE:<0...0ffh>` describes the current memory page. Both ADL and MBASE default to zero, matching reset values.
 
 #### XA
 
@@ -1365,7 +1431,7 @@ As all instruction words of this processor family are only 32 bits long (of whic
         ldi     @addr,r2
 ```
 
-#### µPD78(C)10
+#### μPD78(C)10
 
 These processors have a register (V) that allows to move the "zero page", i.e. page of memory that is addressable by just one byte, freely in the address space, within page limits. By reasons of comforts you don't want to work with expressions such as
 
@@ -1447,7 +1513,7 @@ A built-in symbol of same name allows to query the operation mode. The mapping i
 
 ### EXPECT and ENDEXPECT
 
-This pair of instructions may be used to frame a piece of code that is _expected_ to trigger one or more error or warning messages. If the errors or warnings (identified by their numbers, see chapter [[Error-Messages]] do occur, they are suppressed and assembly continues without any error (naturally, without creating code at the erroneous places). However, if warnings or errors that were expected do not occur, `ENDEXPECT` will emit errors about them. The main usage scenario of these instructions are the self tests in the tests/ subdirectory. For instance, one may check this way if range checking of operands works as expected:
+This pair of instructions may be used to frame a piece of code that is _expected_ to trigger one or more error or warning messages. If the errors or warnings (identified by their numbers, see chapter [[Error Messages|Error-Messages]]) do occur, they are suppressed and assembly continues without any error (naturally, without creating code at the erroneous places). However, if warnings or errors that were expected do not occur, `ENDEXPECT` will emit errors about them. The main usage scenario of these instructions are the self tests in the tests/ subdirectory. For instance, one may check this way if range checking of operands works as expected:
 
 ```asm
         cpu      68000
@@ -1526,18 +1592,21 @@ The default for the operand length is - as usual - `W`, i.e. 16 bits.
 
 For the 56xxx, the operand length is fixed to words (of 24 bit), attributes therefore do not exist just as in the case of `DC`.
 
-### DN,DB,DW,DD,DQ, and DT
+### DN,DB,DW,DD,DQ,DT, and DO
 
 _valid for: Intel (except for 4004/4040), Zilog, Toshiba, NEC, TMS370, Siemens, AMD, MELPS7700/65816, M16(C), National, ST9, Atmel, TMS70Cxx, TMS1000, Signetics, μPD77230, Fairchild, Intersil, XS1_
 
 These commands are - one could say - the Intel counterpart to `DS` and `DC`, and as expected, their logic is a little bit different: First, the specification of the operand length is moved into the mnemonic:
 
 - `DN`: 4-bit integer
-- `DB`: byte or ASCII string similar to `DC.B`
-- `DW`: 16-bit integer or half precision
-- `DD`: 32-bit integer or single precision
-- `DQ`: double precision (64 bits)
-- `DT`: extended precision (80 bits)
+- `DB`: 8-bit integer or ASCII string similar to `DC.B`
+- `DW`: 16-bit integer or half precision float
+- `DD`: 32-bit integer or single precision float
+- `DQ`: 64-bit integer or double precision float
+- `DT`: packed BCD integer or extended precision float (80 bits)
+- `DO`: quad precision float (128 bits)
+
+Stored floats cannot exceed the host’s precision or range, given by `FLOATMAX`. On a double-precision host, the lowest two bytes of `DT` and eight bytes of `DO` are zero-filled.
 
 Second, the distinction between constant definition and memory
 reservation is done by the operand. A reservation of memory is marked by
@@ -1672,7 +1741,7 @@ Another three floating point commands. All of them support non-IEEE formats, whi
 
 - `EFLOAT`: mantissa with 16 bits, exponent with 16 bits
 - `BFLOAT`: mantissa with 32 bits, exponent with 16 bits
-- `DFLOAT`: mantissa with 64 bits, exponent with 32 bits
+- `TFLOAT`: mantissa with 64 bits, exponent with 32 bits
 
 The three commands share a common storage strategy. In all cases the mantissa precedes the exponent in memory, both are stored as 2's complement with the least significant byte first. Note that when in 320C2(0)x/5x mode the assembler assumes that all labels on the left side of an instruction have no type, i.e. they belong to no address space. This behaviour is explained in the processor-specific hints.
 
@@ -1819,7 +1888,7 @@ Similar to symbols, macros are local, i.e. they are only known in a section and 
 
 A default value may be provided for each macro parameter (appended via an equal sign). This value is used if there is no argument for this parameter at macro call or if the positional argument (see below) for this parameter is empty.
 
-Apart from the macro parameters themselves, the parameter list may contain control parameters which influence the processing of the macro. These parameters are distinguished from normal parameters by being enclosed in braces. The following control parameters are defined:
+Apart from the macro parameters themselves, the parameter list may contain control parameters which influence the processing of the macro. These parameters are distinguished from normal parameters by being enclosed in curly braces. The following control parameters are defined:
 
 - `EXPAND/NOEXPAND`: rule whether the enclosed code shall be written to the listing when the macro is expanded. The default is the value set by the pseudo instruction `MACEXP_DFT`.
 - `EXPIF/NOEXPIF`: rule whether instructions for conditional assembly and code excluded by it shall be written to the listing when the macro is expanded. The default is the value set by the pseudo instruction `MACEXP_DFT`.
@@ -1913,7 +1982,7 @@ Apart from the parameters explicitly declared for a macro, four more 'implicitly
 
 - `ATTRIBUTE` refers to the attribute appended to the macro call, in case the currently active architecture supports attributes for machine instructions. See below for an example!
 - `ALLARGS` refers to a comma-separated list of all arguments passed to a macro, usable e.g. to pass them on to a IRP statement.
-- `ARGCOUNT` refers to the actual count of parameters passed to a macro. Note however that this number is never lower than the formal parameter count of the macro, since AS will fill up missing arguments with empty strings!
+- `ARGCOUNT` refers to the number of arguments supplied at the macro call. Default values and empty strings used to fill missing formal parameters do not add to this count. Each successful `SHIFT` decreases it by one, down to a minimum of zero.
 - `__LABEL__` refers to a label present in a line that calls the macro. This replacement only takes place if the `INTLABEL` option was set for this macro!
 
 **IMPORTANT:** the names of these implicit parameters are also case-insensitive if AS was told to operate case-sensitive!
@@ -2116,7 +2185,11 @@ Currently there exists a little ugly detail for `WHILE`: an additional empty lin
 
 ### SHIFT
 
-`SHIFT` is a tool to construct macros with variable argument lists: it discards the first parameter, with the result that the second parameter takes its place and so on. This way one could process a variable argument list...if you do it the right way. For example, the following does not work...
+`SHIFT` is a tool to construct macros with variable argument lists: it discards the first parameter, with the result that the second parameter takes its place and so on. This way one could process a variable argument list...if you do it the right way.
+
+Excess positional arguments are part of this list: a declared parameter continues to refer to the next remaining argument after a shift, even when more arguments were supplied than parameters were declared. `ARGCOUNT` tracks the supplied argument count independently of the declaration. Shifting an empty list has no effect.
+
+For example, the following does not work...
 
 ```asm
 pushlist  macro reg
@@ -2189,7 +2262,7 @@ When the function is called, all parameters are calculated once and are then ins
 
 **CAUTION!** Similar to macros, one can use user-defined functions to override builtin functions. This is a possible source for phase errors. Such definitions therefore should be done before the first call!
 
-The result's type may depend on the type of the input arguments as the arguments are textually inserted into the function's formula. For example, the function
+The result's type may depend on the input arguments. Function parameters are evaluated and passed as typed values. For example, the function
 
 ```asm
 double  function x,x+x
@@ -2252,7 +2325,7 @@ Additional arguments allow to reserve memory for a whole array of structures. Th
 thisarray Rec [10],[2]
 ```
 
-In this example, space for 2 \* 10 = 20 structures is reserved. For each individual structure in the array, proper symbols are generated that have the array indices in their name.
+In this example, space for 2 \* 10 = 20 structures is reserved. For each individual structure in the array, proper symbols are generated that have the array indices in their name.
 
 ### Nested Structures
 
@@ -2362,8 +2435,8 @@ The `ELSEIF` parts are optional, i.e. `IF` may directly be followed by an `ENDIF
 
 In addition to `IF`, the following further conditional statements are defined:
 
-- `IFDEF <symbol>`: true if the given symbol has been defined. The definition has to appear before `IFDEF`.
-- `IFNDEF <symbol>`: counterpart to `IFDEF`.
+- `IFDEF <expression>`: true if every symbol in the expression is already defined.
+- `IFNDEF <expression>`: counterpart to `IFDEF`.
 - `IFUSED <symbol>`: true if if the given symbol has been referenced at least once up to now.
 - `IFNUSED <symbol>`: counterpart to `IFUSED`.
 - `IFEXIST <name>`: true if the given file exists. The same rules for search paths and syntax apply as for the `INCLUDE` instruction (see section [INCLUDE](#include)).
@@ -2526,13 +2599,17 @@ For the Epson printer already mentioned above, a title line shall be written in 
 
 ### RADIX
 
+The argument is a plain numeric literal (decimal by default), parsed independently
+of the current expression radix. Expressions are not accepted. This also applies
+to `OUTRADIX`.
+
 `RADIX` with a numerical argument between 2 and 36 sets the default numbering system for integer constants, i.e. the numbering system used if nothing else has been stated explicitly. The default is 10, and there are some possible pitfalls to keep in mind which are described in [[Integer Constants|Assembler-Usage#integer-constants]].
 
 Independent of the current setting, the argument of `RADIX` is _always decimal_; furthermore, no symbolic or formula expressions may be used as argument. Only use simple constant numbers!
 
 ### OUTRADIX
 
-`OUTRADIX` can in a certain way be regarded as the opposite to `RADIX`: This statement allows to configure which numbering system to use for integer results when `\{...}` constructs are used in string constants (see section [[String Constants|Assembler-Usage#string-constants]]). Valid arguments range again from 2 to 36, while the default is 16.
+`OUTRADIX` can in a certain way be regarded as the opposite to `RADIX`: This statement allows to configure which numbering system to use for integer results when `\{...}` constructs are used in string constants (see [[String Constants|Assembler-Usage#string-constants]]). Valid arguments range again from 2 to 36, while the default is 16.
 
 ## Local Symbols
 
@@ -2756,7 +2833,7 @@ The multi-stage lookup in the symbol table and the decision to which section a s
 
 _valid for: all processors_
 
-This statement instructs AS to write the symbols given in the parameter list (regardless if they are integer, float or string symbols) together with their values into the share file. It depends upon the command line parameters described in section [[Start-Up Command, Parameters|Assembler-Usage#start-up-command-parameters]]) whether such a file is generated at all and in which format it is written. If AS detects this instruction and no share file is generated, a warning is the result.
+This statement instructs AS to write the symbols given in the parameter list (regardless if they are integer, float or string symbols) together with their values into the share file. It depends upon the command line parameters described in section [[Start-Up Command, Parameters|Assembler-Usage#start-up-command-parameters]] whether such a file is generated at all and in which format it is written. If AS detects this instruction and no share file is generated, a warning is the result.
 
 **CAUTION!** A comment possibly appended to the statement itself will be copied to the first line outputted to the share file (if `SHARED`'s argument list is empty, only the comment will be written). In case a share file is written in C or Pascal format, one has to assure that the comment itself does not contain character sequences that close the comment (`*/` resp. `*)`). AS does not check for this!
 
@@ -2766,7 +2843,7 @@ _valid for: all processors_
 
 This instruction inserts the file given as a parameter into the just as if it would have been inserted with an editor (the file name may optionally be enclosed with " characters). This instruction is useful to split source files that would otherwise not fit into the editor or to create "tool boxes".
 
-In case that the file name does not have an extension, it will automatically be extended with `INC`.
+If the file name has no extension, AS first searches for it with `.INC` appended, then for the exact name. Names containing a period are searched for exactly as supplied.
 
 The assembler primarily tries to open the file in the directory containing the source file with the `INCLUDE` statement. This means that a path contained in the file specification is relative to this file's directory, not to the directory the assembler was called from. Via the `-i <path list>` option, one can specify a list of directories that will automatically be searched for the file. If the file is not found, a **fatal** error occurs, i.e. assembly terminates immediately.
 
@@ -2784,7 +2861,7 @@ and
 
 are equivalent. **CAUTION!** This freedom of choice is the reason why only a string constant but no string expression is allowed!
 
-The search list is ignored if the file name itself contains a path specification.
+Relative paths are also searched under the include directories.
 
 ### BINCLUDE
 
@@ -2810,7 +2887,7 @@ This way, the file's contents are included starting at `<offset>` up to the file
 
 This way, `<length>` bytes are included starting at `<offset>`.
 
-The same rules regarding search paths apply as for `INCLUDE`.
+The same search paths and assumed suffix rules apply as for `INCLUDE`.
 
 ### MESSAGE, WARNING, ERROR, and FATAL
 
@@ -2822,9 +2899,13 @@ Though the assembler checks source files as strict as possible and delivers diff
 - `ERROR`: True errors in a program. Assembly continues to allow detection of possible further errors in the same pass. A code file is not generated.
 - `FATAL`: Serious errors that force an immediate termination of assembly. A code file may be generated but will be incomplete.
 
-All three instructions have the same format for the message that shall be issued: an arbitrary (possibly computed?!) string expression which may therefore be either a constant or variable.
+All three instructions accept a string expression, from a simple constant to a computed string. Symbol values can be embedded as described in [[String Constants|Assembler-Usage#string-constants]]:
 
-These instructions generally only make sense in conjunction wit conditional assembly. For example, if there is only a limited address space for a program, one can test for overflow in the following way:
+```asm
+        MESSAGE "Start Address is \{start_address}"
+```
+
+Warnings and errors typically make sense in conjunction with conditional assembly. For example, if there is only a limited address space for a program, one can test for overflow in the following way:
 
 ```asm
 ROMSize equ     8000h   ; 27256 EPROM
@@ -2868,13 +2949,13 @@ Programs can this way configure themselves dynamically during assembly and one c
 
 _valid for: all processors_
 
-This instruction allows to modify the set of notations for integer constants in various number systems. - After selection of a CPU target, a certain default set is selected (see section 10(#SectPseudoInst)). This set may be augmented with other notations, or notations may be removed from it. `INTSYNTAX` takes an arbitrary list of arguments which either begin with aplus or minus character, followed by the notation's identifier. For instance, the following statement
+This instruction modifies the set of notations for integer constants in various number systems. After selection of a CPU target, a default set is installed (see [[Pseudo Instructions and Integer Syntax|Pseudo-Instructions-and-Integer-Syntax]]). This set may be augmented with other notations, or notations may be removed from it. `INTSYNTAX` takes a list of arguments beginning with a plus or minus character, followed by the notation's identifier. For instance, the following statement
 
 ```asm
-        intsyntax    -0oct,+0hex
+        INTSYNTAX    -0oct,+0hex
 ```
 
-has the result that a leading zero marks a hexadecimal instead of an octal constant, a common usage on some assemblers for the SC/MP. The notations' identifiers can be found in [[Defined Numbering Systems and Notations table|Assembler-Usage#table-defined-numbering-systems-and-notations]]. There is no limit on combining notations, except when they contradict each other. For instance, it would not be allowed to enable `0oct` and `0hex` at the same time.
+has the result that a leading zero marks a hexadecimal instead of an octal constant, a common usage on some assemblers for the SC/MP. The notations' identifiers can be found in table [[Defined Numbering Systems and Notations table|Assembler-Usage#table-defined-numbering-systems-and-notations]]. There is no limit on combining notations, except when they contradict each other. For instance, it would not be allowed to enable `0oct` and `0hex` at the same time.
 
 ### RELAXED
 
@@ -2929,3 +3010,150 @@ _valid for: all processors_
 <!-- markdownlint-enable MD036 -->
 <!-- markdownlint-enable MD030 -->
 <!-- markdownlint-enable MD025 -->
+
+
+### IM6100/6120 targets and banking
+
+Select `6100` or `6120`. IM6100 addresses 4 Kwords; IM6120 adds instructions and supports eight 4 Kword fields (32 Kwords). Data accesses and jumps normally stay in the same field. `ASSUME IB:value` supplies the upper three bits of a cross-field jump address; `ASSUME IB:NOTHING` disables this assumption. The program-counter symbol is `.`.
+
+### PANEL
+
+_valid for: IM61x0_
+
+`PANEL ON` or `PANEL OFF` declares the Control Panel Flip-Flop state. AS diagnoses IOT instructions used in the wrong mode. The current setting is available as `INPANEL`.
+
+On IM61x0, `DECIMAL` and `OCTAL` abbreviate `RADIX 10` and `RADIX 8`. `DC`, `DS`, `LTORG` and `ZERO` are also available.
+
+
+### NEC V60 target
+
+Select `70616` for NEC V60. Its code address space is 4 Gbytes. `SUPMODE` controls privileged instructions. `REGV60.INC` provides register addresses.
+
+
+### PDP-11 targets and extensions
+
+AS supports PDP-11/03, /04, /05, /10, /15, /20, /23, /24, /34, /35, /40, /44, /45, /50, /55, /60, /70, /84, /94, MicroPDP-11/53, /73, /83, /93, and T-11. Models differ in instruction sets and address space (64, 256 or 4096 Kbytes).
+
+`CIS`, `EIS`, `FIS` and `FP11` enable optional instruction extensions on models that offered those upgrades. CIS handles variable-length packed/unpacked BCD; EIS supplies `MUL`, `DIV`, `ASH`, `ASHC`; FIS supplies stack-based DEC F-format arithmetic; FP11 supplies register-based DEC F/D arithmetic. `SUPMODE` controls privileged instructions.
+
+Besides defining register aliases, unlabelled `REG ON`/`REG OFF` enables or disables built-in names (`Rn` = `%n`, `SP` = `R6`, `PC` = `R7`). They are enabled by default, and `DEFAULT_REGSYMS` reports the current setting.
+
+`BYTE` and `WORD` alias `DB` and `DW`. `FLT2` and `FLT4` emit floating point values in DEC F (32-bit) and D (64-bit) formats; integer arguments are rejected.
+
+
+IBM PALM has a 64 Kbyte code space and 16 I/O ports. `PORT` defines I/O addresses from 0 through 15. `EBCDIC.INC` supplies code page 037.
+
+
+### 6502 data aliases and DDB
+
+On 65xx, `DB`, `DW` and `DS` alias `BYT`, `ADR` and `RMB`; the fork also retains `BYTE` as a byte-data alias. `DDB` emits 16-bit constants in big-endian order on 6502 and MELPS-7700, unlike their usual little-endian word directives.
+
+
+### CP-3F targets
+
+`CP-3F`, `LP8000` and `M380` select the same processor, sold by AEG/Olympia, GI and SGS-Ates respectively. Their instruction sets and address spaces are identical.
+
+### DCM
+
+On 6502 targets, `DCM` stores floating point constants in the Apple II format: an eight bit exponent and a 24 bit mantissa in two’s complement, in big endian order. See [the Apple II floating point routines](http://www.6502.org/source/floats/wozfp3.txt).
+
+PPS-4 supports `DC` and `DS`; `RES` reserves bytes in code space and nibbles in data space.
+
+### IMP-16 and PACE
+
+`WORD`, `ASCII` and `LTORG` are supported. IMP-16 also accepts `PORT`.
+
+On IPC-16/INS8900, `ASSUME BPS:0` selects direct addressing of the first 256 words (the default). `ASSUME BPS:1` selects the lowest and highest 128 words. This models the processor’s BPS input pin.
+
+### Unsupported characters and 2650 data
+
+`CHARSET '[',` removes one mapping. `CHARSET 'a','z',` removes a range. Using an unmapped character in a string or character constant reports error 2300; `CODEPAGE_VAL` returns -1. `CHARSET` with no arguments restores identity mapping.
+
+On 2650, `RES` reserves space and `ACON` stores 16 bit constants in big endian order. `BIGENDIAN` controls `DW`, `DD` and `DQ`; `ACON` always uses big endian order.
+
+`SAVEENV` and `RESTOREENV` access assembler environment saving when a target defines machine instructions named `SAVE` or `RESTORE`. `PAGESIZE` and `SELECT` likewise avoid `PAGE` and `SWITCH` collisions.
+
+PDP-11 and WD16 accept `BYTE`/`WORD` as aliases for `DB`/`DW`. `FLT2` and `FLT4` store DEC F and D floating point values; WD16 `FLT3` stores its own 48 bit floating point format. WD16 also supports register aliases with `REG`.
+
+### Renesas RX data
+
+`ENDIAN LITTLE` or `ENDIAN BIG` selects RX data byte order. `BLKB`, `BLKW`, `BLKL` and `BLKD` reserve the argument times 1, 2, 4 or 8 bytes. `BYTE` is equivalent to `DB`; `WORD` and `LWORD` store integer values only (like `DW` and `DD`). `FLOAT` and `DOUBLE` store floating point values only (like `DD` and `DQ`).
+
+To explicitly select an assembler directive when its name collides with a machine instruction, use `.SET`, `.EQU`, `.PAGE`, `.SWITCH`, `.SHIFT`, `.SAVE` or `.RESTORE`. These forms are always accepted regardless of target instruction names.
+
+
+`Z80SYNTAX` also supports NEC 78xx; see the processor notes for its partial instruction mapping.
+
+
+SC61860 has a 64 KiB code address space and supports Motorola-style `DC`/`DS`, byte `BYT`/`FCB` and word `ADR`/`FDB` directives. SC62015 has a 1 MiB code address space and supports Intel-style data directives.
+
+
+SC61860 is used in Sharp PC-12xx through PC-15xx pocket computers; SC62015 is used in the Sharp PC-E500.
+
+
+### DEC data and string directives
+
+On PDP-11, VAX and WD16, `BYTE` and `WORD` correspond to `DB` and `DW` but accept only integers. VAX `LONG`/`LWORD`, `QUAD` and `OCTA` store integer values of 4, 8 and 16 bytes. VAX `F_FLOATING`, `D_FLOATING`, `G_FLOATING` and `H_FLOATING` store DEC floating formats; `FLOAT` aliases F and `DOUBLE` aliases D. PDP-11 uses `FLT2` (F) and `FLT4` (D); WD16 uses its 48-bit `FLT3` format.
+
+VAX block directives reserve an element count at the corresponding size: `BLKB` (1 byte), `BLKW` (2), `BLKL`/`BLKF` (4), `BLKQ`/`BLKD`/`BLKG` (8), and `BLKO`/`BLKH` (16).
+
+`ASCII` writes strings; `ASCIZ` appends a zero byte; `ASCIC` prepends a length byte. `ASCII` is available on ST6, PDP-11, VAX, IMP-16 and IPC-16; `ASCIZ` on ST6, PDP-11 and VAX; `ASCIC` on PDP-11 and VAX.
+
+`PACKED` on PDP-11 and VAX stores a signed integer or decimal string as packed decimal, with at most 31 digits. A string may have a leading plus or minus sign. The final nibble is C for positive or D for negative; a leading zero nibble pads an odd total nibble count. An optional second argument names a symbol receiving the digit count, excluding sign and padding.
+
+`RADIX50` is a macro from `radix50.inc`, packing three characters into one 16-bit word; it is not a built-in directive.
+
+Supported VAX targets: `MICROVAX-I`, `MICROVAX-II`, `VAX-11/725`, `VAX-11/730`, `VAX-11/750`, `VAX-11/780`, `VAX-11/782`, `VAX-11/785`, `VAX-8200`, `VAX-8300`, `VAX-8500`, `VAX-8600`, `VAX-8650`, `VAX-8800`. All share the core architecture, but hardware availability of string, packed decimal and floating-point extensions differs. The code address space is 4 GiB.
+
+#### NEC μCOM-43/44/45
+
+Select `uPD550`, `uPD554` or `uPD652` for μCOM-45; `uPD547`, `uPD552` or `uPD651` for μCOM-44; and `uPD546`, `uPD553`, `uPD556`, `uPD557` or `uPD650` for μCOM-43. The first two families implement subsets of the μCOM-43 instruction set. Devices also differ in ROM and RAM capacity:
+
+| Targets | Code bytes | Data bytes |
+| --- | ---: | ---: |
+| uPD550 | 640 | 32 |
+| uPD554, uPD652 | 1000 | 32 |
+| uPD547, uPD552, uPD651 | 1000 | 64 |
+| uPD546, uPD553, uPD556, uPD557, uPD650 | 2000 | 96 |
+
+`DB` and `DW` on 65xx and 68xx also accept Motorola repetition prefixes in square brackets, as well as Intel `DUP`. For example, `[3]5` repeats 5 three times. Target byte order is preserved.
+
+`IRP`, `IRPC`, `REPT` and `WHILE` accept the macro listing controls `{EXPAND}`/`{NOEXPAND}`, `{EXPIF}`/`{NOEXPIF}`, `{EXPMACRO}`/`{NOEXPMACRO}` and `{EXPREST}`/`{NOEXPREST}`, in addition to `{GLOBALSYMBOLS}`/`{NOGLOBALSYMBOLS}`.
+
+A `RADIX` statement overrides the `-radix` command-line setting; absent either, unmarked integers use decimal. Both support bases 2 through 36.
+
+### Forward declarations outside sections
+
+`FORWARD symbol` also works outside a section. It creates a placeholder that
+allows early references to record the symbol's use for `SYMUSED` or `IFUSED`.
+The placeholder has no value; evaluating it still counts as an undefined
+reference until the symbol is defined. A section-qualified `FORWARD` declaration
+must name the current section, rather than a higher section.
+
+### WE32xxx execution modes
+
+For WE32xxx, `EXECMODE` has the same role as VAX `ACCMODE`: arguments are
+`KERNEL`, `EXECUTIVE`, `SUPERVISOR`, `USER`, or the corresponding numbers 0–3.
+AS checks instructions and register accesses against the selected mode.
+
+WE32xxx uses C integer syntax, `.` as its program-counter symbol, and the `BYTE`, `HALF`, `WORD`, `DS` and `EXECMODE` directives. Its code address space is 4 GiB.
+
+### MCS-51 bit data organization
+
+`CPU 8051:BITSEGSIZE=1` organizes the MCS-51 `BITDATA` segment in individual bits instead of bytes. The default `BITSEGSIZE=8` retains byte organization. Bit organization permits `D1` constants and bit-oriented allocation; select this segment with P2BIN’s `-segment bitdata` option when exporting it.
+
+### TMS340xx data directives
+
+`BYTE`, `WORD`, and `LONG`/`INT` store integers of 8, 16, and 32 bits; `STRING` stores character strings. `FLOAT` and `DOUBLE` store floating-point values of 32 and 64 bits. `FIELD value,length` stores a field of 1–32 bits, accepting both signed and unsigned representations (a 16-bit field accepts −32768 through 65535). `EVEN` aligns to a multiple of 16 bit addresses. TMS34020 `COPROC id` sets the default coprocessor ID, from 0 to 7, initially zero.
+
+WE32xxx `BYTE`, `HALF`, and `WORD` accept only integers. `FLT` accepts only IEEE single-precision floating-point values and `DOUBLE` only double-precision values.
+
+CR16 provides `BYTE`/`DC8` for strings or integers; `WORD`/`DC16`, `DC24`, `LONG`/`DC32`, and `DC64` for integers of the corresponding bit width; `FLOAT`/`DF32` and `DOUBLE`/`DF64` for floating-point values. Like VAX, it supports `BLK` reservation directives.
+
+### EXTRACOMMENTS
+
+On 68xx targets, `EXTRACOMMENTS ON` permits labels or mnemonics beginning with `*` to introduce comments. It also ends the argument list at the first unquoted space and treats the remainder as a comment. Keep spaces out of instruction arguments in this mode. The default is OFF; `-extracomments` enables it initially, and the `EXTRACOMMENTS` symbol reports the current setting.
+
+8080/8085 support register symbols defined with `REG`. Register values can be compared for equality and inequality; aliases preserve the underlying register identity.
+
+`BF16` emits 16-bit bfloat16 floating-point constants, with an 8-bit exponent and 7 explicit fraction bits. It follows the selected data byte order.

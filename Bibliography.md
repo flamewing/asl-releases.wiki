@@ -48,6 +48,10 @@
 
 [^CP1600]: General Instrument Microelectronics: _Series 1600 Microprocessor System Documentation._ S16DOC-CP-1600-04, May 1975 <http://www.bitsavers.org/components/gi/CP1600/> CP-1600_Microprocessor_Users_Manual_May75.pdf
 
+[^GBZ80]: _CPU Comparison with Z80._ <https://gbdev.io/pandocs/CPU_Comparison_with_Z80.html>
+
+[^Sig2650]: Signetics Corporation: _Signetics 2650 Microprocessor._ 1975.
+
 [^Hit180]: Hitachi Ltd.: _8-/16-Bit Microprocessor Data Book._ 1986
 
 [^Hit63]: Trevor J. Terrel & Robert J. Simpson: _Understanding HD6301X/03X CMOS Microprocessor Systems._ published by Hitachi
@@ -317,3 +321,45 @@
 [^Zil8000]: Zilog Inc.: _Z8000 Technical Manual_ January 1983
 
 <!-- markdownlint-enable MD053 -->
+
+
+[^HPNano]: Hewlett Packard: _Nano Processor's Users Guide._ Drawing Number A-5955-0331-1. <https://www.hp9845.net/9845/downloads/manuals/Nanoprocessor.pdf>
+
+
+[^Inters6100]: Intersil: _IM6100 CMOS 12 Bit Microprocessor._ (no year of release given)
+
+
+[^NECV60]: NEC: _V60 User's Manual._
+
+
+[^Sharp1350]: Sharp: _Pocket Computer PC-1350 Machine Language Reference Manual._ <https://pockemul.com/wp-content/uploads/2022/12/PC1350_ML_EN.pdf>
+
+[^SharpEsrL0]: Sharp Corporation: _ESR-L Instruction Manual._ <https://web.archive.org/web/20060521205349if_/http://www.sarnau.info:80/files/ESR-LInstructionManual.pdf>
+
+
+[^VAXArch]: Digital Equipment Corporation: _VAX Architecture Reference Manual._ Order Number EY-3459E-DP, 1987.
+
+- Zilog: *eZ80 CPU User Manual*, 2015, UM007715-0415.
+- Zilog: *eZ80190 Product Specification*, 2008, PS006614-1208.
+- Zilog: *eZ80F91 MCU Product Specification*, 2022, PS019217-1222.
+- Zilog: *eZ80F92/eZ80F93 Product Specification*, 2020, PS015317-0120.
+- Zilog: *eZ80L92 MCU Product Specification*, 2016, PS013015-0316.
+
+- NEC: *μCOM-43 Single Chip Microcomputer Users’ Manual*, January 1978.
+
+- **ZilZ280:** Zilog Inc., _Z280 MPU Microprocessor Unit Technical Manual_, July 1987.
+
+- AT&T Technologies Inc.: *WE32100 Microprocessor Information Manual*, 1985, 451-000.
+- AT&T Technologies Inc.: *AT&T WE 32-Bit Microprocessors and Peripherals*, August 1987.
+
+- Texas Instruments: *TMS34010 Assembly Language Tools User's Guide*, SPVU004A, 1987; *TMS34010 C Compiler User's Guide*, SPVU005, December 1986.
+- Texas Instruments: *TMS34010 User's Guide*, SPVU001A, August 1988; *TMS34020 User's Guide*, SPVU019, August 1990.
+- AT&T Technologies Inc.: *WE32200 Microprocessor Information Manual*, preliminary, 307-705, November 1987; *AT&T 3B2/3B5/3B15 Computers Assembly Language Programming Manual*, 305-000, March 1986.
+
+- National Semiconductor: *CompactRISC CR16A Programmer’s Reference Manual*, 424521426-006, February 1997.
+
+- National Semiconductor: *CompactRISC CR16B Programmer’s Reference Manual*, 633150-001, September 1997; *CompactRISC CR16C Programmer’s Reference Manual*, 424521772-101, March 2002.
+
+- General Instrument Microelectronics: *CP1610 Data Sheet*, <https://wiki.console5.com/tw/images/c/ce/CP1610.pdf>.
+
+- Renesas Electronics: *SH7205 Group User’s Manual: Hardware*, Rev. 3.00, March 2014; *SH7615 Group Hardware Manual*, Rev. 2.00, March 2005; *SH7750/SH7750S/SH7750R Group User’s Manual: Hardware*, Rev. 7.02, September 2013; *SH7780 Hardware Manual*, Rev. 1.00, December 2005.
